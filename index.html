@@ -360,6 +360,7 @@ function tzOff(ms){var o=localParts(ms);return (Date.UTC(o.year,o.month-1,o.day,
 function doyOf(m,d){return Math.round((Date.UTC(S.year,m-1,d)-Date.UTC(S.year,0,1))/864e5)}
 function daysIn(y){return Math.round((Date.UTC(y+1,0,1)-Date.UTC(y,0,1))/864e5)}
 function dateKey(){return new Date(Date.UTC(S.year,0,1+S.doy)).toISOString().slice(0,10)}
+function nowMin(n){return Math.min(1435,Math.round((n.hour*60+n.minute)/5)*5)}
 function setToday(){var n=localParts(Date.now());S.year=n.year;S.doy=doyOf(n.month,n.day);return n}
 
 function computeDay(){
@@ -1155,8 +1156,7 @@ function buildWorld(dem,wx){
   WX=wx;if(wx&&wx.tz)setTz(wx.tz);
   if(firstLoad){
     var n=setToday();day=computeDay();
-    var m=Math.round((n.hour*60+n.minute)/5)*5;
-    S.min=day.alt[Math.min(m,1435)]>3?Math.min(m,1435):Math.round(((day.goldB||900)-50)/5)*5;
+    S.min=nowMin(n);
     firstLoad=false;
   }
   day=computeDay();
@@ -1261,7 +1261,7 @@ function fromHash(){var c=parseCoords(decodeURIComponent(location.hash.slice(1))
 window.addEventListener('hashchange',function(){var c=fromHash();if(c&&(Math.abs(c[0]-S.lat)>1e-5||Math.abs(c[1]-S.lon)>1e-5))loadPlace(c[0],c[1])});
 
 /* ---------- avvio ---------- */
-setToday();day=computeDay();updateDay();drawBand();update();
+S.min=nowMin(setToday());day=computeDay();updateDay();drawBand();update();
 try{if(!T)throw new Error('three');G=init3d()}catch(err){G=null;$('nogl').hidden=false}
 update();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){drawBand();if(W)applyMode()});
