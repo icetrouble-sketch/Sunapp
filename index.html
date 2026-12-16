@@ -22,7 +22,7 @@
   color-scheme:light;
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
+html,body{height:100%;margin:0;overscroll-behavior:none}
 body{display:flex;flex-direction:column;background:var(--paper);color:var(--ink);font:400 14px/1.45 var(--body);-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;cursor:pointer}
 [hidden]{display:none!important}
@@ -182,7 +182,7 @@ body.full .hint{display:none}
 
 <style>
 .bandwrap{display:flex;flex-direction:column;gap:5px}
-.band{position:relative;height:66px;touch-action:pan-y;cursor:ew-resize;border-radius:10px}
+.band{position:relative;height:66px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:ew-resize;border-radius:10px}
 .band:focus-within{outline:2px solid var(--ink);outline-offset:3px}
 .band canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .head{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink);border-radius:2px;pointer-events:none}
@@ -1183,6 +1183,8 @@ function bindBand(el){
   function fx(x){var r=el.getBoundingClientRect();setMin(Math.round((x-r.left)/r.width*1440/5)*5)}
   el.addEventListener('pointerdown',function(e){drag=true;try{el.setPointerCapture(e.pointerId)}catch(_){ }stopPlay();fx(e.clientX)});
   el.addEventListener('pointermove',function(e){if(drag)fx(e.clientX)});
+  /* blocca scorrimento della pagina e gesto «indietro» mentre si trascina l'orario */
+  ['touchstart','touchmove'].forEach(function(n){el.addEventListener(n,function(e){if(e.cancelable)e.preventDefault()},{passive:false})});
   ['pointerup','pointercancel'].forEach(function(n){el.addEventListener(n,function(){drag=false})});
 }
 bindBand($('band'));bindBand($('band2'));
