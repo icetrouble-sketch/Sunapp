@@ -2,258 +2,408 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>App Sole</title>
-<meta name="description" content="Dove sarà il sole a una certa ora e in un certo giorno: ombre di palazzi e rilievi su una mappa 3D, ora dorata, ora blu e meteo.">
-<meta name="theme-color" content="#f4f1f8">
+<meta name="description" content="Dove sarà il sole a una certa ora e in un certo giorno: ombre di palazzi e rilievi su una mappa 3D, ora dorata, ora blu, meteo per la fotografia ed eclissi.">
+<meta name="theme-color" content="#f1eadb">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="App Sole">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Ibarra+Real+Nova:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{ /* plastico 3D sopra, pannello di luce sotto: su schermi larghi i due stanno affiancati */
-  --paper:#f4f1f8; --card:#fbfaff; --ink:#3b3654; --ink-soft:#6a6585; --line:#e0dbea;
-  --night:#5d5a86; --blue:#9fb0ea; --gold:#f8c79b; --day:#fbeec0; --harsh:#f2a59d;
-  --sunlit:#a9dcc6; --shade:#c7c0e4;
-  --display:"Instrument Serif","Iowan Old Style",Georgia,serif;
-  --body:"Onest","Avenir Next","Segoe UI",system-ui,sans-serif;
+/* ---------- atlante della luce: colori, caratteri, misure ---------- */
+:root{
+  --paper:#f1eadb; --leaf:#f8f3e8; --sand:#e0d3b9;
+  --rule:#cdbfa4; --ink:#3a2c22; --ink-soft:#6a5a4b; --graphite:#44484a;
+  --sage:#a5b097; --forest:#2c4034;
+  --sun:#dba93a; --ember:#b9602f; --sky:#9db4c0; --navy:#1b2738; --navy2:#26344b;
+  /* fasi di luce: stessi valori usati nei diagrammi */
+  --night:#26344b; --blue:#8fa7b5; --gold:#c9743a; --day:#e6d8ac; --harsh:#dba93a;
+  --sunlit:#dba93a; --shade:#8b93a0;
+  --serif:"Ibarra Real Nova","Hoefler Text","Iowan Old Style",Georgia,serif;
+  --sans:"Instrument Sans","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --mono:"DM Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --m:20px; /* margine di pagina */
+  --bar:calc(62px + env(safe-area-inset-bottom));
   color-scheme:light;
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overscroll-behavior:none}
-body{display:flex;flex-direction:column;background:var(--paper);color:var(--ink);font:400 14px/1.45 var(--body);-webkit-text-size-adjust:100%}
-button{font:inherit;color:inherit;cursor:pointer}
+body{display:flex;flex-direction:column;background:var(--paper);color:var(--ink);font:400 15px/1.5 var(--sans);-webkit-text-size-adjust:100%;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+:focus-visible{outline:2px solid var(--ember);outline-offset:3px}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media (min-width:900px){body{flex-direction:row}}
+.grain{background-color:var(--paper);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .26 0 0 0 0 .16 0 0 0 .5 -.2'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E")}
+
+/* ---------- testata corrente: luogo e data valgono per tutte le tavole ---------- */
+.runhead{flex:none;display:flex;align-items:stretch;justify-content:space-between;gap:12px;padding:calc(7px + env(safe-area-inset-top)) var(--m) 7px;border-bottom:1px solid var(--ink);position:relative;z-index:6}
+.place{border:0;background:none;padding:0;min-width:0;min-height:44px;text-align:left;display:flex;flex-direction:column;justify-content:center}
+.place b{display:flex;align-items:center;gap:7px;font:500 20px/1.1 var(--serif);min-width:0}
+.place b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.place svg{flex:none;width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round}
+.place small{font:400 12px/1.3 var(--mono);color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rundate{flex:none;display:flex;align-items:center;margin-right:-10px}
+.rundate button{border:0;background:none;min-height:44px}
+.rundate .st{width:36px;font:400 25px/1 var(--serif)}
+.rundate .d{padding:0 2px;font:400 14px/1.2 var(--mono);min-width:5.2em;text-align:center}
+
+.netbar{flex:none;display:flex;align-items:center;gap:14px;padding:9px var(--m);background:var(--gold);background:#f0d9b8;color:#3a2c22;border-bottom:1px solid #3a2c22;font-size:13.5px;line-height:1.4;position:relative;z-index:6}.netbar span{flex:1}.netbar .mini{border-color:#3a2c22;flex:none}
+/* ---------- impianto ---------- */
+.main{flex:1 1 0;min-height:0;position:relative}
+.page{position:absolute;inset:0;z-index:4;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:18px var(--m) 40px;visibility:hidden;opacity:0;transition:opacity .22s ease,visibility 0s .22s}
+body[data-tab=sole] #pgSole,body[data-tab=aria] #pgAria,body[data-tab=ecl] #eclSheet{visibility:visible;opacity:1;transition:opacity .22s ease,visibility 0s}
+.tabs{flex:none;height:var(--bar);padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ink);position:relative;z-index:6}
+.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12.5px;font-weight:500;color:var(--ink-soft);position:relative}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-current=page]{color:var(--ink)}
+.tabs button[aria-current=page]::before{content:"";position:absolute;top:-1px;left:22%;right:22%;height:3px;background:var(--ember)}
+.tabs button[aria-current=page] .f{fill:var(--sun)}
+body.busy .page>*{opacity:.5}
+body.busy .page{pointer-events:none}
+
+/* ---------- scrittura ---------- */
+h2,h3{margin:0;font-family:var(--serif);font-weight:500;text-wrap:balance}
+.h{font-size:27px;line-height:1.08;margin-top:46px;padding-top:12px;border-top:1px solid var(--ink)}
+.lead{margin:6px 0 0;font:400 19px/1.35 var(--serif);max-width:36em;text-wrap:pretty}
+.cap{margin:10px 0 0;font:italic 400 15.5px/1.38 var(--serif);color:var(--ink-soft);max-width:38em;text-wrap:pretty}
+.cap b{font-style:normal;font-weight:500;color:var(--ink)}
+.note{margin:10px 0 0;font-size:13.5px;line-height:1.5;color:var(--ink-soft);max-width:60ch}
+.note:empty{display:none}
+.num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.mini,.pri{border:1px solid var(--ink);background:none;border-radius:3px;min-height:44px;padding:8px 14px;font-size:14px;font-weight:500;line-height:1.25;text-decoration:none;color:inherit;display:inline-flex;align-items:center;transition:background .15s,color .15s}
+.mini:active{background:var(--sand)}
+.pri{background:var(--forest);border-color:var(--forest);color:#f8f3e8}
+.pri:active{background:#1e2e25}
+@media (hover:hover){.mini:hover{background:var(--sand)}.pri:hover{background:#1e2e25}}
+
+/* ---------- Tavola I: Sole ---------- */
+.now{display:grid;grid-template-columns:1fr auto;align-items:end;gap:0 14px}
+.clock{font:400 76px/.8 var(--serif);font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.035em;margin-left:-3px}
+.play{flex:none;width:54px;height:54px;border-radius:50%;border:1px solid var(--ink);background:none;display:grid;place-items:center;transition:background .15s}
+.play:active,.play[aria-pressed=true]{background:var(--sun)}
+.play svg{width:16px;height:16px;fill:var(--ink)}
+.nowside{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 14px;margin-top:14px}
+.chip{display:inline-flex;align-items:center;gap:8px;font:italic 500 24px/1.1 var(--serif);white-space:nowrap}
+.chip::before{content:"";width:13px;height:13px;border-radius:50%;background:var(--day);box-shadow:inset 0 0 0 1px rgba(58,44,34,.45)}
+.chip.night::before{background:var(--night)}.chip.blue::before{background:var(--blue)}.chip.gold::before{background:var(--gold)}.chip.harsh::before{background:var(--harsh)}
+#sunread{white-space:pre-line;font:400 13px/1.35 var(--mono);color:var(--ink-soft)}
+#advice{min-height:2.7em}
+.plate{margin:14px 0 0;position:relative}
+.dome{display:block;width:100%;max-width:440px;aspect-ratio:1;margin:0 auto;touch-action:pan-y;cursor:grab}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--rule);margin-top:10px}
+.trio button{border:0;background:none;text-align:left;padding:9px 0 10px 12px;border-left:1px solid var(--rule);min-height:62px}
+.trio button:first-child{border-left:0;padding-left:0}
+.trio i{display:block;font:italic 400 16px/1.2 var(--serif);color:var(--ink-soft)}
+.trio b{font:500 18px/1.25 var(--mono)}
+.trio small{display:block;font:400 12px/1.3 var(--mono);color:var(--ink-soft)}
+.trio button:active b{color:var(--ember)}
+.bandwrap{margin-top:26px}
+.band{position:relative;height:196px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:ew-resize}
+.band:focus-within{outline:2px solid var(--ember);outline-offset:4px}
+.band canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.head{position:absolute;top:0;bottom:0;width:1px;background:var(--ink);pointer-events:none}
+.head::after{content:"";position:absolute;bottom:-3px;left:-6px;border:6px solid transparent;border-bottom:8px solid var(--ink);border-top:0}
+.hours{position:relative;height:18px;margin-top:6px;font:400 12px/18px var(--mono);color:var(--ink-soft)}
+.hours span{position:absolute;transform:translateX(-50%)}
+.hours span:first-child{transform:none}.hours span:last-child{transform:translateX(-100%)}
+.keys{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;padding:0;list-style:none;font-size:12.5px;color:var(--ink-soft)}
+.keys li{display:flex;align-items:center;gap:6px}
+.keys i{width:11px;height:11px;border-radius:50%}
+.keys i.bar{height:5px;border-radius:0}
+.light{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:baseline;margin-top:12px}
+.light .big{font:400 34px/1 var(--serif);letter-spacing:-.01em}
+.verdict{font:italic 500 22px/1 var(--serif)}
+.verdict.weak{color:var(--graphite)}.verdict.hard{color:var(--ember)}
+/* scala dell'esposimetro */
+.meter{grid-column:1/-1;height:38px;position:relative;margin-top:6px;border-top:1px solid var(--ink);background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 3.937%) 0 0/100% 6px no-repeat,repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 19.685%) 0 0/100% 12px no-repeat}
+.meter b{position:absolute;top:-10px;width:0;height:0;margin-left:-7px;border:7px solid transparent;border-top:11px solid var(--ember);border-bottom:0;transition:left .15s}
+.meter span{position:absolute;top:15px;font:400 12px/1 var(--mono);color:var(--ink-soft);transform:translateX(-50%)}
+.meter span:first-of-type{transform:none}
+.ptline{display:flex;gap:12px;align-items:flex-start}
+.ptline i{flex:none;width:15px;height:15px;margin-top:5px;border-radius:50%;background:var(--shade)}
+.ptline i.on{background:var(--sun);box-shadow:0 0 0 4px rgba(219,169,58,.25)}
+.ptline p{margin:0;font-size:13.5px;line-height:1.45;color:var(--ink-soft)}
+.ptline p:first-child{color:var(--ink);font-size:15px}
+.ptline strong{font-weight:600}
+.times{margin-top:8px}
+.times button{display:grid;grid-template-columns:14px 1fr auto;align-items:center;gap:12px;width:100%;min-height:46px;border:0;border-bottom:1px solid var(--rule);background:none;text-align:left;padding:6px 0}
+.times button::before{content:"";width:13px;height:13px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(58,44,34,.3)}
+.times button span{font:400 18px/1.2 var(--serif)}
+.times button b{font:400 14px/1.2 var(--mono);white-space:nowrap}
+.times button:disabled{color:var(--ink-soft);cursor:default}
+.times button:not(:disabled):active{background:var(--sand)}
+.daterow{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px}
+.daterow span{font:400 13px/1.4 var(--mono);color:var(--ink-soft)}
+.year{position:relative;height:210px;margin-top:14px}
+.year canvas{position:absolute;inset:0;width:100%;height:100%}
+.year input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.year:focus-within{outline:2px solid var(--ember);outline-offset:3px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.quick .mini{padding:8px 12px}
+
+/* ---------- Tavola II: Mappa ---------- */
+.stage{position:absolute;inset:0;overflow:hidden;background:linear-gradient(var(--sky-top,#b8c9cf),var(--sky-low,#ece5d5))}
+.stage>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;transition:opacity .2s}
+body.busy .stage #gl{opacity:.35}
+.slip{position:absolute;background:var(--leaf);border:1px solid var(--ink)}
+.modes{top:12px;left:12px;display:flex;z-index:1}
+.modes button{border:0;background:none;padding:0 11px;min-height:42px;font-size:13.5px;font-weight:500;color:var(--ink-soft)}
+.modes button+button{border-left:1px solid var(--rule)}
+.modes button[aria-pressed=true]{background:var(--forest);color:#f8f3e8}
+.fs{top:12px;right:12px;width:44px;height:44px;display:grid;place-items:center;padding:0;z-index:1}
+.fs svg{width:17px;height:17px;fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.chips{position:absolute;left:12px;top:66px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;z-index:1;pointer-events:none;max-width:calc(100% - 130px)}
+.chips .slip{position:static;pointer-events:auto;min-height:40px;padding:6px 12px;font-size:13px;font-weight:500;text-align:left}
+.eclchip{display:flex;align-items:center;gap:9px;background:var(--navy)!important;color:#f1eadb;border-color:var(--navy)!important}
+.eclchip svg{flex:none;width:24px;height:24px}
+.osm:disabled{color:var(--ink-soft)}
+/* bussola solare */
+.sundial{position:absolute;right:8px;top:66px;width:104px;z-index:1;pointer-events:none;text-align:center;color:var(--ink)}
+.sundial svg{width:104px;height:104px;display:block;overflow:visible}
+.sundial p{margin:4px 0 0;font:400 12px/1.3 var(--mono);background:var(--leaf);padding:3px 4px}
+.legend{left:12px;right:12px;bottom:calc(var(--dock,190px) + 20px);padding:9px 12px;font-size:12.5px;color:var(--ink-soft);display:grid;grid-template-columns:auto 1fr auto;gap:3px 9px;align-items:center;max-width:430px}
+.legend i{height:10px;background:linear-gradient(90deg,#33435c,#a85a3a,#dba93a,#f7eecb)}
+.legend.ecl i{background:linear-gradient(90deg,#66748a,#dba93a,#6f9374)}
+.legend b{font-weight:500;color:var(--ink)}
+.legend small{grid-column:1/-1;font-size:12.5px}
+.nogl{left:12px;right:12px;top:34%;margin:0;padding:14px;text-align:center;z-index:1}
+.loader{left:50%;top:42%;transform:translate(-50%,-50%);width:min(300px,calc(100% - 24px));padding:16px 18px;z-index:5}
+.loader strong{font:500 24px/1.1 var(--serif)}
+.loader ul{list-style:none;margin:8px 0 0;padding:0}
+.loader li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--rule);padding:6px 0;font-size:14px}
+.loader li b{font:400 13px/1.6 var(--mono);color:var(--ink-soft)}
+.loader li b.ok{color:var(--forest)}.loader li b.ko{color:var(--ember)}
+.dock{left:12px;right:12px;bottom:12px;padding:10px 14px 12px;display:flex;flex-direction:column;gap:9px;z-index:1}
+.dockrow{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+.dock .play{width:44px;height:44px}.dock .play svg{width:14px;height:14px}
+.dock .clock{font-size:42px;line-height:.9}
+.dock .chip{font-size:19px}
+.dockdate{margin-left:auto;display:none;align-items:center;font:400 13px/1 var(--mono)}
+.dockdate b{font-weight:400;min-width:4.4em;text-align:center}
+.dockdate button{width:38px;height:44px;border:0;background:none;padding:0;font:400 24px/1 var(--serif)}
+.dockpt{font-size:13px;color:var(--ember);font-weight:500}
+.dockpt:empty{display:none}
+.dock .band{height:46px}
+.dock .ptline{border-top:1px solid var(--rule);padding-top:9px}
+.dock .ptline>div{display:grid;grid-template-columns:1fr auto;gap:2px 12px;flex:1;min-width:0}.dock .ptline p{grid-column:1;font-size:13px}.dock .ptline p:first-child{font-size:14.5px}
+.dock .mini{grid-column:2;grid-row:1/3;align-self:center;width:92px;min-height:48px;padding:5px 9px;font-size:13px;line-height:1.2}
+body.full .netbar,body.full .runhead,body.full .tabs,body.full .page{display:none}
+body.full .dockdate{display:flex;flex-basis:100%;justify-content:space-between;border-top:1px solid var(--rule);margin:0 0 -6px}
+body.full #ptDay,body.full #recenter{display:none}
+
+/* ---------- foglio del luogo ---------- */
+.sheet{position:absolute;left:0;right:0;top:0;bottom:0;z-index:7;overflow:auto;padding:18px var(--m) 40px}
+.sheet h2{font-size:32px;line-height:1.05;display:flex;justify-content:space-between;align-items:flex-start}
+.x{border:0;background:none;width:44px;height:44px;margin:-6px -12px 0 0;font:400 32px/1 var(--serif)}
+.sheet .row{display:flex;margin-top:14px;border:1px solid var(--ink);background:var(--leaf)}
+.sheet .row input{flex:1;min-width:0;font-size:16px;background:none;border:0;border-radius:0;padding:12px 14px;-webkit-appearance:none;appearance:none}
+.sheet .go{border:0;background:var(--forest);color:#f8f3e8;padding:0 18px;font-weight:500}
+.sheet .alt{margin-top:10px}
+.sheet ul{list-style:none;margin:10px 0 0;padding:0}
+.sheet li button{width:100%;text-align:left;border:0;border-bottom:1px solid var(--rule);background:none;padding:10px 0;font:500 19px/1.2 var(--serif)}
+.sheet li small{display:block;color:var(--ink-soft);font:400 13px/1.4 var(--sans)}
+.def{display:block;margin-top:14px;font-size:14px}
+.def output{font:500 14px var(--mono)}
+.def input{width:100%;accent-color:var(--forest);height:44px;margin:0}
+.warnbox{border-left:3px solid var(--ember);padding:4px 0 4px 12px;font-size:14px;margin-top:12px}.warnbox p{margin:0}
+
+/* ---------- Tavola III: Atmosfera ---------- */
+#airTitle{font-size:40px;line-height:.98;letter-spacing:-.015em;font-weight:400}
+.sect{position:relative;height:264px;margin-top:18px;touch-action:none;cursor:ew-resize;-webkit-user-select:none;user-select:none}
+.sect canvas{position:absolute;inset:0;width:100%;height:100%}
+.gauge{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;margin:18px 0 0}
+.gauge div{border-top:1px solid var(--rule);padding:9px 0 12px;min-width:0}
+.gauge dt{font:italic 400 16px/1.2 var(--serif);color:var(--ink-soft)}
+.gauge dd{margin:3px 0 0;font:400 25px/1.1 var(--serif);display:flex;align-items:center;gap:9px}
+.gauge dd small{font:400 12.5px/1.3 var(--mono);color:var(--ink-soft)}
+.gauge svg{width:26px;height:26px;flex:none}
+.meteo{display:grid;grid-template-columns:repeat(8,1fr);margin-top:14px;border-block:1px solid var(--rule);text-align:center;font:400 12px/1.3 var(--mono);color:var(--ink-soft)}
+.meteo div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0}
+.meteo div+div{border-left:1px solid var(--rule)}
+.meteo svg{width:32px;height:28px}
+.meteo b{font-weight:500;color:var(--ink)}
+.genres{margin-top:4px}
+.genre{border-bottom:1px solid var(--rule);padding:15px 0 14px}
+.genre header{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 12px}
+.genre h3{font-size:24px;line-height:1.1}
+.genre .v{font:italic 500 19px/1.1 var(--serif);display:flex;align-items:center;gap:8px}
+.genre .v::before{content:"";width:12px;height:12px;border-radius:50%;border:1.5px solid currentColor}
+.genre .v.yes{color:var(--forest)}.genre .v.yes::before{background:currentColor}
+.genre .v.mid{color:#8a5a10}.genre .v.mid::before{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+.genre .v.no{color:#9a4520}.genre .v.off{color:var(--ink-soft)}
+.genre .w{grid-column:1/-1;font:400 13px/1.5 var(--mono);color:var(--ink-soft)}
+.genre ul{list-style:none;margin:8px 0 0;padding:0;font-size:14px}
+.genre li{display:grid;grid-template-columns:16px 1fr auto;gap:8px;padding:3px 0;align-items:baseline}
+.genre li b{font:400 13px/1.4 var(--mono);text-align:right}
+.genre li svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.genre li.ko{color:#9a4520}.genre li.na{color:var(--ink-soft)}
+.moon{display:grid;grid-template-columns:104px 1fr;gap:20px;align-items:center;margin-top:16px}
+.moon svg{width:104px;height:104px}
+.moon strong{font:500 23px/1.1 var(--serif)}
+.moon p{margin:5px 0 0;font:400 13px/1.55 var(--mono);color:var(--ink-soft)}
+
+/* ---------- Tavola IV: Eclissi ---------- */
+#eclSheet{background:var(--navy);color:#eee5d2;--rule:#46536a;--ink-soft:#b3bac2;--ink:#eee5d2;--sand:#2d3c55;--forest:#dba93a}
+#eclSheet .pri{color:#1b2738;font-weight:600}
+#eclSheet .pri:active,#eclSheet .pri:hover{background:#eac268}
+#eclTitle{font-size:40px;line-height:.98;font-weight:400;letter-spacing:-.015em}
+.ehd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ehero{display:block;width:100%;border:0;background:none;text-align:left;padding:0;margin-top:14px}
+.ehero svg{display:block;width:min(70%,270px);margin:4px auto 16px;aspect-ratio:1}
+.ehero b,.ename{display:block;font:400 29px/1.08 var(--serif)}
+.ehero small{display:block;font:400 13px/1.5 var(--mono);color:var(--ink-soft);margin-top:4px}
+.count{display:flex;gap:22px;margin:14px 0 0}
+.count span{font:400 38px/1 var(--mono);letter-spacing:-.05em}
+.count i{display:block;font:italic 400 15px/1.3 var(--serif);letter-spacing:0;color:var(--ink-soft)}
+.eline{list-style:none;margin:10px 0 0;padding:0;position:relative}
+.eline::before{content:"";position:absolute;left:27px;top:0;bottom:0;width:1px;background:var(--rule)}
+.eline .yr{position:relative;padding:18px 0 4px 72px;font:400 25px/1 var(--mono);color:var(--sun)}
+.eline .yr::before{content:"";position:absolute;left:21px;top:30px;width:13px;height:1px;background:var(--sun)}
+.ecard{display:grid;grid-template-columns:56px 1fr;gap:16px;align-items:start;width:100%;text-align:left;border:0;background:none;padding:11px 0;position:relative}
+.ecard svg{width:56px;height:56px;display:block}
+.ecard b{display:block;font:500 20px/1.15 var(--serif)}
+.ecard small{display:block;font-size:13px;line-height:1.45;color:var(--ink-soft)}
+.ecard:active b{color:var(--sun)}
+.etag{display:inline-block;margin:6px 12px 0 0;font:italic 500 15.5px/1.2 var(--serif)}
+.etag.go{color:#b4c8a4}.etag.hot{color:#eba36f}
+.solebox .ecard{background:var(--navy);color:#eee5d2;padding:16px;--ink-soft:#b3bac2}
+.solebox .ecard+.ecard{border-top:1px solid #46536a}
+#eclBody>*{margin-top:14px}
+#eclBody>.h{margin-top:40px}
+.back{border:0;background:none;padding:0;min-height:44px;font-size:14px;color:var(--ink-soft)}
+.txt{margin:0;font-size:15px;line-height:1.5}
+.efig{display:block;width:100%;aspect-ratio:1/.86}
+.erow{display:block;width:100%;height:92px}
+.escrub{width:100%;height:44px;margin:0;accent-color:var(--sun)}
+.eread{padding-top:10px;display:grid;grid-template-columns:auto 1fr;gap:2px 16px;align-items:baseline;margin-top:0!important}
+.eread b{font:400 38px/1 var(--mono);letter-spacing:-.05em}
+.eread span{font:400 13px/1.4 var(--mono);color:var(--ink-soft)}
+.etl{list-style:none;margin:0;padding:0}
+.etl li{display:grid;grid-template-columns:58px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--rule)}
+.etl li b{font:400 16px/1.4 var(--mono)}
+.etl li span{font:400 18px/1.25 var(--serif)}
+.etl li small{display:block;color:var(--ink-soft);font:400 12.5px/1.5 var(--mono)}
+.etl li.off{color:var(--ink-soft)}
+.etl li.key b{color:var(--sun)}
+.ebtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ebtns select{border:1px solid var(--ink);background:var(--navy);border-radius:3px;min-height:44px;padding:0 10px;font-size:14px;color:inherit}
+.esafe{border-left:3px solid #eba36f;padding:2px 0 2px 14px;font-size:14px;line-height:1.5}
+.globe{display:block;width:100%;max-width:400px;aspect-ratio:1;margin:0 auto}
+.emap{width:100%;aspect-ratio:1;border:1px solid var(--rule)}
+.emap canvas{width:100%;height:100%;display:block}
+.ekey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--ink-soft)}
+.ekey span{display:flex;align-items:center;gap:6px}.ekey i{width:11px;height:11px}
+.espots{list-style:none;margin:0;padding:0}
+.espot{border-top:1px solid var(--rule);padding:14px 0;display:grid;grid-template-columns:34px 1fr;gap:10px}
+.espot>i{font:400 30px/1 var(--serif);color:var(--sun);font-style:normal}
+.espot b{font:500 20px/1.15 var(--serif)}
+.espot p{margin:4px 0 0;font-size:13.5px;line-height:1.45;color:var(--ink-soft)}
+.espot .ebtns{margin-top:10px}
+.eprog{height:3px;background:var(--rule)}.eprog b{display:block;height:100%;width:0;background:var(--sun);transition:width .2s}
+#eRes>*+*{margin-top:12px}
+#eRes p{margin-bottom:0}
+
+@media (max-width:959px){body[data-tab=ecl]:not(.full) .runhead,body[data-tab=ecl]:not(.full) .tabs{background:var(--navy);color:#eee5d2;border-color:#46536a;--ink:#eee5d2;--ink-soft:#b3bac2}body[data-tab=ecl]{background:var(--navy)}}
+/* ---------- schermi larghi: mappa sempre aperta, tavola a fianco ---------- */
+@media (min-width:960px){
+  :root{--m:30px;--bar:64px}
+  .page{left:auto;width:500px;border-left:1px solid var(--ink);padding-top:26px}
+  .stage{right:500px}
+  body[data-tab=map] .stage,body.full .stage{right:0}
+  .sheet{right:auto;width:460px;border-right:1px solid var(--ink)}
+  .tabs{grid-template-columns:repeat(4,150px);justify-content:center}
+  .tabs button{flex-direction:row;gap:9px;font-size:14px}
+  .dock,.legend{right:auto;width:430px}
+  body:not([data-tab=map]):not(.full) .dock{display:none}
+  body:not([data-tab=map]):not(.full) .legend{bottom:12px}
+}
+@media (max-width:359px){:root{--m:14px}.modes button{padding:0 8px;font-size:12.5px}.clock{font-size:64px}}
+@media (max-height:640px) and (max-width:959px){.dock #ptDay{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body data-tab="sole" class="grain">
 
-<style>
-.stage{position:relative;flex:1 1 0;min-height:250px;overflow:hidden;background:linear-gradient(var(--sky-top,#c3ddf3),var(--sky-low,#eef3f8))}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.glass{position:absolute;background:rgba(251,250,255,.84);border:1px solid rgba(255,255,255,.7);border-radius:14px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.brand{top:12px;left:12px;padding:7px 12px 8px;max-width:58%}
-.brand h1{margin:0;font:400 25px/1 var(--display);letter-spacing:.01em;display:flex;align-items:baseline;gap:8px}
-.brand h1 span{font:600 10px/1 var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);border:1px solid var(--line);border-radius:99px;padding:3px 7px;transform:translateY(-3px)}
-.brand p{margin:5px 0 0;font-size:11.5px;line-height:1.3;color:var(--ink-soft)}
-.modes{top:12px;right:12px;display:flex;padding:3px;gap:2px;border-radius:99px}
-.modes button{border:0;background:none;border-radius:99px;padding:7px 11px;font-size:12px;font-weight:500;color:var(--ink-soft)}
-.modes button[aria-pressed="true"]{background:var(--ink);color:#fff}
-.legend{left:12px;bottom:12px;padding:8px 11px;font-size:11.5px;color:var(--ink-soft);display:grid;grid-template-columns:auto 96px auto;gap:2px 7px;align-items:center}
-.legend i{height:9px;border-radius:9px;background:linear-gradient(90deg,#a8a2d8,#e7b3cf,#fbd2a0,#fff3b8)}
-.legend b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
-.legend small{grid-column:1/-1;font-size:11px}
-.hint{right:12px;bottom:12px;margin:0;padding:6px 10px;font-size:11.5px;color:var(--ink-soft);border-radius:99px}
-.nogl{left:12px;right:12px;top:42%;margin:0;padding:12px 14px;text-align:center}
-@media (max-width:560px){.hint{display:none}.modes{top:auto;bottom:12px}.legend{right:12px;bottom:58px;grid-template-columns:auto 1fr auto}.brand{max-width:calc(100% - 24px)}}
-</style>
-<style>
-.brand{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-.brand h1{font-size:23px}
-.place{display:flex;align-items:center;gap:6px;max-width:100%;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:4px 10px;font-size:12.5px;font-weight:500;text-align:left}
-.place span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.place svg{flex:none;width:12px;height:12px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round}
-.loader{left:50%;top:50%;transform:translate(-50%,-50%);width:min(300px,calc(100% - 24px));padding:14px 16px;z-index:2}
-.loader strong{font:400 20px/1.1 var(--display)}
-.loader ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px;font-size:12.5px}
-.loader li{display:flex;justify-content:space-between;gap:12px}
-.loader li b{font-weight:500;color:var(--ink-soft)}
-.loader li b.ok{color:#3f8f6f}.loader li b.ko{color:#b4574d}
-.sheet{left:12px;top:12px;width:min(400px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;padding:14px;z-index:3;display:flex;flex-direction:column;gap:10px;background:rgba(251,250,255,.96)}
-.sheet h2{margin:0;font:400 21px/1.1 var(--display);display:flex;justify-content:space-between;align-items:center}
-.sheet .x{border:0;background:none;font-size:22px;line-height:1;padding:2px 6px;color:var(--ink-soft)}
-.sheet .row{display:flex;gap:6px}
-.sheet input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 11px}
-.sheet .go{border:0;border-radius:10px;background:var(--ink);color:#fff;padding:0 14px;font-weight:500}
-.sheet .alt{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:9px 11px;text-align:left}
-.sheet ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.sheet li button{width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 11px}
-.sheet li small{display:block;color:var(--ink-soft);font-size:12px}
-.sheet p{margin:0;font-size:12.5px;color:var(--ink-soft)}
-.stage canvas{transition:opacity .2s}
-body.busy .stage #gl{opacity:.35}
-body.busy .panel{opacity:.45;pointer-events:none}
-.chips{position:absolute;left:12px;top:98px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;z-index:1;pointer-events:none}
-.chips .glass{position:static;pointer-events:auto}
-.osm{margin:0;padding:6px 11px;border-radius:99px;font-size:12px;font-weight:500}
-.eclchip{display:flex;align-items:center;gap:7px;margin:0;padding:6px 12px 6px 8px;border-radius:99px;font-size:12.5px;font-weight:600;text-align:left}
-.eclchip svg{flex:none;width:18px;height:18px}
-.eclchip.soon{background:rgba(59,54,84,.88);color:#fff;border-color:rgba(59,54,84,.2)}
-.legend.ecl i{background:linear-gradient(90deg,#c7c0e4,#f4ceaa,#96d4b8)}
-.osm:disabled{color:var(--ink-soft)}
-.fs{top:12px;right:12px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;padding:0;z-index:1}
-.fs svg{width:16px;height:16px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-@media (min-width:561px){.fs{top:62px}}
-.dock{left:12px;right:12px;bottom:12px;padding:10px 12px 14px;display:flex;flex-direction:column;gap:9px;z-index:1;background:rgba(251,250,255,.93)}
-.dockrow{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}
-.dock .play{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--paper);display:grid;place-items:center}
-.dock .play svg{width:13px;height:13px;fill:var(--ink)}
-.dock .clock{font:400 34px/0.9 var(--display);font-variant-numeric:tabular-nums}
-.dock .chip{display:inline-block;border-radius:99px;padding:3px 10px;font-size:12.5px;font-weight:600;background:var(--day)}
-.dock .chip.night{background:var(--night);color:#fff}.dock .chip.blue{background:var(--blue)}.dock .chip.gold{background:var(--gold)}.dock .chip.harsh{background:var(--harsh)}
-.dockdate{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12.5px}
-.dockdate b{font-weight:600;min-width:3.4em;text-align:center}
-.dockdate button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--card);padding:0}
-.dockpt{flex-basis:100%;font-size:12.5px;color:var(--ink-soft)}
-.dockpt:empty{display:none}
-.dock .band{position:relative;height:34px;touch-action:none;cursor:ew-resize}
-.dock .band canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:1}
-.dock .head{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink);border-radius:2px;pointer-events:none}
-.dock .head::before{content:"";position:absolute;top:-5px;left:-5px;width:12px;height:12px;border-radius:50%;background:var(--ink);border:2px solid var(--card)}
-body.full .panel{display:none}
-body.full .hint{display:none}
-@media (max-width:560px){body.full .modes{bottom:calc(var(--dock,130px) + 22px)}body.full .legend{bottom:calc(var(--dock,130px) + 70px)}}
-@media (min-width:561px){body.full .legend{bottom:calc(var(--dock,130px) + 22px)}}
-</style>
+<header class="runhead grain">
+  <button type="button" class="place" id="placeBtn" aria-label="Cambia luogo e vedi i dati della zona">
+    <b><span id="placeName">Genova centro</span><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="6" cy="6" r="4.4"/><path d="M9.3 9.3 13 13"/></svg></b>
+    <small id="placeCoord">&nbsp;</small>
+  </button>
+  <div class="rundate" role="group" aria-label="Giorno">
+    <button type="button" class="st" id="prevRun" aria-label="Giorno precedente">‹</button>
+    <button type="button" class="d" id="dateRun" title="Apri il calendario della luce"></button>
+    <button type="button" class="st" id="nextRun" aria-label="Giorno successivo">›</button>
+  </div>
+</header>
+<div class="netbar" id="netBar" role="alert" hidden><span id="netTxt"></span><button type="button" class="mini" id="netGo">Riprova</button></div>
+
+<div class="main">
 <main class="stage" id="stage">
   <canvas id="gl" role="img" aria-label="Mappa 3D della zona con palazzi, rilievi, sole e ombre"></canvas>
-  <header class="glass brand">
-    <h1>App Sole</h1>
-    <button type="button" class="place" id="placeBtn" aria-label="Cambia luogo">
-      <span id="placeName">Genova centro</span>
-      <svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="6" cy="6" r="4"/><path d="M9.2 9.2 13 13"/></svg>
-    </button>
-  </header>
-  <div class="glass modes" role="group" aria-label="Cosa mostra la mappa">
-    <button type="button" id="modeNow" aria-pressed="true">Ombre adesso</button>
+  <div class="slip modes" role="group" aria-label="Cosa mostra la mappa">
+    <button type="button" id="modeNow" aria-pressed="true">Ombre</button>
     <button type="button" id="modeLast" aria-pressed="false">Ultimo sole</button>
     <button type="button" id="modeEcl" aria-pressed="false">Eclissi</button>
   </div>
-  <div class="glass legend" id="legend" hidden>
+  <button type="button" class="slip fs" id="fsBtn" aria-label="Mappa a tutto schermo" aria-pressed="false">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path id="fsIco" d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>
+  </button>
+  <div class="chips">
+    <button type="button" class="slip osm" id="osmChip" hidden disabled>Carico palazzi e strade…</button>
+    <button type="button" class="slip eclchip" id="eclChip" hidden></button>
+  </div>
+  <div class="sundial" id="sundial">
+    <svg viewBox="-52 -52 104 104" aria-hidden="true">
+      <circle r="38" fill="#f8f3e8" stroke="#3a2c22"/>
+      <g id="sdRose"><circle r="33" fill="none" stroke="#cdbfa4"/><path d="M0-33 4-6 0 0-4-6z" fill="#3a2c22"/><path d="M0 33 4 6 0 0-4 6zM33 0 6 4 0 0 6-4zM-33 0-6 4 0 0-6-4z" fill="none" stroke="#a79678" stroke-width=".8"/>
+        <g id="sdShade"><path d="M0 0 0-32" stroke="#66748a" stroke-width="5"/></g>
+        <g id="sdSun"><path d="M0-40V-7M-7-40V-14M7-40V-14" stroke="#b9602f" stroke-width="1.3"/><path d="M0-3-3.5-10h7z" fill="#b9602f"/><circle cy="-44" r="7" fill="#dba93a" stroke="#3a2c22"/></g>
+        <g id="sdN"><circle cy="-38" r="7" fill="#f8f3e8" stroke="#3a2c22" stroke-width=".8"/><text id="sdNt" y="-34" text-anchor="middle" font-size="11" font-family="Ibarra Real Nova,Georgia,serif" font-weight="600" fill="#3a2c22">N</text></g>
+      </g>
+    </svg>
+    <p id="sdTxt"></p>
+  </div>
+  <div class="slip legend" id="legend" hidden>
     <b id="lgA"></b><i></i><b id="lgB"></b>
     <small id="lgNote">ora in cui il sole diretto lascia ogni punto</small>
   </div>
-  <p class="glass hint">Trascina per ruotare · tocca un punto per analizzarlo</p>
-  <p class="glass nogl" id="nogl" hidden>La mappa 3D non si è avviata su questo dispositivo. Orari e fasi di luce qui sotto restano validi.</p>
-  <div class="glass loader" id="loader" role="status">
-    <strong id="ldTitle">Carico la zona…</strong>
-    <ul>
-      <li>Rilievi <b id="ldDem">…</b></li>
-      <li>Meteo <b id="ldWx">…</b></li>
-    </ul>
-  </div>
-  <div class="chips">
-    <button type="button" class="glass osm" id="osmChip" hidden disabled>Carico palazzi e strade…</button>
-    <button type="button" class="glass eclchip" id="eclChip" hidden></button>
-  </div>
-  <button type="button" class="glass fs" id="fsBtn" aria-label="Mappa a tutto schermo" aria-pressed="false">
-    <svg viewBox="0 0 16 16" aria-hidden="true"><path id="fsIco" d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>
-  </button>
-  <div class="glass dock" id="dock" hidden>
+  <p class="slip nogl" id="nogl" hidden>La mappa 3D non si è avviata su questo dispositivo. Orari e fasi di luce nelle altre tavole restano validi.</p>
+  <div class="slip dock" id="dock">
     <div class="dockrow">
       <button type="button" class="play sm" id="play2" aria-label="Fai scorrere la giornata" aria-pressed="false"><svg viewBox="0 0 14 14" aria-hidden="true"><path id="playIco2" d="M3 1.5v11l9-5.5z"/></svg></button>
       <output class="clock sm" id="clock2">--:--</output>
       <span class="chip" id="phase2">&nbsp;</span>
       <span class="dockdate"><button type="button" id="prev2" aria-label="Giorno precedente">‹</button><b id="date2"></b><button type="button" id="next2" aria-label="Giorno successivo">›</button></span>
-      <span class="dockpt" id="pt2"></span>
     </div>
     <div class="band sm" id="band2"><canvas id="bandCv2" aria-hidden="true"></canvas><div class="head" id="head2" style="left:60%"></div></div>
-  </div>
-  <form class="glass sheet" id="sheet" hidden>
-    <h2>Scegli il luogo <button type="button" class="x" id="sheetClose" aria-label="Chiudi">×</button></h2>
-    <div class="row">
-      <input id="q" type="search" autocomplete="off" placeholder="Località oppure coordinate" aria-label="Località oppure coordinate">
-      <button type="submit" class="go">Cerca</button>
+    <span class="dockpt" id="pt2"></span>
+    <div class="ptline">
+      <i id="ptDot"></i>
+      <div><p><strong id="ptNow">Punto scelto</strong></p><p id="ptDay">&nbsp;</p><button type="button" class="mini" id="recenter">Centra la mappa qui</button></div>
     </div>
-    <button type="button" class="alt" id="gps">Usa la mia posizione</button>
-    <ul id="results"></ul>
-    <p id="sheetMsg">La ricerca trova città, quartieri e frazioni. Per un punto preciso incolla le coordinate (es. 44.4071, 8.9338) oppure tocca la mappa e scegli «Centra la mappa qui».</p>
-  </form>
-  <section class="glass sheet esheet" id="eclSheet" hidden aria-label="Eclissi">
-    <h2><span id="eclTitle">Eclissi visibili da qui</span><button type="button" class="x" id="eclClose" aria-label="Chiudi">×</button></h2>
-    <div id="eclBody"></div>
-  </section>
+  </div>
 </main>
 
-<style>
-.panel{flex:0 0 auto;max-height:58%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--card);border-top:1px solid var(--line);padding:12px 16px 20px;display:flex;flex-direction:column;gap:14px}
-@media (min-width:900px){.panel{width:420px;max-height:none;height:100%;border-top:0;border-left:1px solid var(--line);padding:22px 22px 28px;gap:18px}}
-.now{display:flex;align-items:center;gap:12px}
-.play{flex:none;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--paper);display:grid;place-items:center}
-.play svg{width:14px;height:14px;fill:var(--ink)}
-.clock{font:400 54px/0.9 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.01em;min-width:2.5em}
-.nowside{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;font-size:12.5px;color:var(--ink-soft)}
-.chip{display:inline-block;border-radius:99px;padding:3px 10px;font-size:12.5px;font-weight:600;color:var(--ink);background:var(--day)}
-.chip.night{background:var(--night);color:#fff}.chip.blue{background:var(--blue)}.chip.gold{background:var(--gold)}.chip.harsh{background:var(--harsh)}
-</style>
-
-<style>
-.eclbox{display:flex;flex-direction:column;gap:7px}.eclbox .sec{margin:0}.eclbox .mini{margin-top:0}
-.ecards{display:grid;gap:6px}
-.ecard{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:9px 11px}
-.ecard svg,.ehead svg{flex:none;width:28px;height:28px}
-.ecard b{display:block;font-weight:600}
-.ecard small{display:block;font-size:12px;color:var(--ink-soft)}
-.ecard.soon{border-color:var(--ink-soft);background:#fff}
-.etag{display:inline-block;margin:4px 4px 0 0;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:600;background:var(--shade);color:var(--ink)}
-.etag.go{background:var(--sunlit)}.etag.hot{background:var(--gold)}
-.esheet{width:min(440px,calc(100% - 24px));gap:12px}
-.esheet>*,#eRes>*,#eclBody>*{flex-shrink:0}
-#eclBody{display:flex;flex-direction:column;gap:11px}
-#eclBody>ul{display:grid;gap:6px}
-@media (max-width:899px){.esheet{position:fixed;left:10px;right:10px;top:10px;bottom:10px;width:auto;max-height:none;z-index:20;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}}
-.esheet .back{border:0;background:none;padding:0;font-size:12.5px;color:var(--ink-soft);text-align:left;align-self:flex-start}
-.ehead{display:flex;gap:10px;align-items:center}
-.ehead svg{width:42px;height:42px}
-.ehead strong{display:block;font:400 22px/1.1 var(--display)}
-.ehead small{display:block;color:var(--ink-soft);font-size:12.5px}
-.esheet .txt{margin:0;font-size:13px;line-height:1.45;color:var(--ink)}
-.etl{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:12.5px}
-.etl li{display:grid;grid-template-columns:42px 1fr;gap:8px;padding:5px 9px;border-radius:9px;background:var(--paper)}
-.etl li b{font-variant-numeric:tabular-nums;font-weight:600}
-.etl li small{display:block;color:var(--ink-soft);font-size:11.5px}
-.etl li.off{opacity:.5}
-.etl li.key{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
-.ebtns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.ebtns button,.ebtns a,.ebtns select{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font:inherit;font-size:12.5px;color:var(--ink);text-decoration:none;line-height:1.3}
-.ebtns .pri{background:var(--ink);color:#fff;border-color:var(--ink)}
-.esafe{border:1px solid var(--gold);background:#fff7ee;border-radius:10px;padding:7px 10px;font-size:12px}
-.esheet .sec{margin:0}
-.emap{width:100%;aspect-ratio:1;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#cbe6ec}
-.stage .emap canvas{position:static;inset:auto;width:100%;height:100%;display:block;touch-action:auto}
-.sheet .espot .ebtns button{width:auto;border-radius:99px;padding:6px 12px;background:var(--card)}
-.ekey{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:11.5px;color:var(--ink-soft)}
-.ekey span{display:flex;align-items:center;gap:5px}.ekey i{width:10px;height:10px;border-radius:3px}
-.espots{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.espot{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 11px;display:flex;gap:10px}
-.espot>i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font:600 12px/22px var(--body);text-align:center;font-style:normal}
-.espot b{font-weight:600}
-.espot p{margin:2px 0 0;font-size:12.5px;color:var(--ink-soft)}
-.espot .ebtns{margin-top:7px}
-.eprog{height:6px;border-radius:6px;background:var(--line);overflow:hidden}.eprog b{display:block;height:100%;width:0;background:var(--ink);transition:width .2s}
-</style>
-<section class="panel" aria-label="Luce e orari">
+<section class="page grain" id="pgSole" aria-label="Sole">
   <div class="now">
+    <output class="clock" id="clock" for="time">--:--</output>
     <button type="button" class="play" id="play" aria-label="Fai scorrere la giornata" aria-pressed="false">
       <svg viewBox="0 0 14 14" aria-hidden="true"><path id="playIco" d="M3 1.5v11l9-5.5z"/></svg>
     </button>
-    <output class="clock" id="clock" for="time">--:--</output>
     <div class="nowside">
       <span class="chip" id="phase">&nbsp;</span>
       <span id="sunread">&nbsp;</span>
     </div>
   </div>
+  <div class="plate"><canvas class="dome" id="dome" role="img" aria-label="Volta del cielo con il percorso del sole, i rilievi e i palazzi attorno al punto scelto"></canvas></div>
+  <div class="trio" id="trio"></div>
+  <p class="cap"><b>Fig. 1.</b> La volta del cielo vista dal punto scelto: il bordo è l’orizzonte, il centro è lo zenit. In verde i rilievi, tratteggiati i palazzi: quando il sole ci passa dietro, il punto è in ombra. Trascina il sole per cambiare ora.</p>
 
-<style>
-.bandwrap{display:flex;flex-direction:column;gap:5px}
-.band{position:relative;height:66px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:ew-resize;border-radius:10px}
-.band:focus-within{outline:2px solid var(--ink);outline-offset:3px}
-.band canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.head{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink);border-radius:2px;pointer-events:none}
-.head::before{content:"";position:absolute;top:-5px;left:-5px;width:12px;height:12px;border-radius:50%;background:var(--ink);border:2px solid var(--card)}
-.hours{position:relative;height:14px;font-size:10.5px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
-.hours span{position:absolute;transform:translateX(-50%)}
-.hours span:first-child{transform:none}.hours span:last-child{transform:translateX(-100%)}
-.keys{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0;padding:0;list-style:none;font-size:11.5px;color:var(--ink-soft)}
-.keys li{display:flex;align-items:center;gap:5px}
-.keys i{width:10px;height:10px;border-radius:3px}
-</style>
   <div class="bandwrap">
     <div class="band" id="band">
       <canvas id="bandCv" aria-hidden="true"></canvas>
@@ -269,114 +419,102 @@ body.full .hint{display:none}
       <li><i style="background:var(--gold)"></i>ora dorata</li>
       <li><i style="background:var(--day)"></i>giorno</li>
       <li><i style="background:var(--harsh)"></i>luce dura</li>
-      <li><i style="background:#8f8aa8"></i>nuvole</li>
-      <li><i style="background:var(--sunlit)"></i>sole nel punto scelto</li>
     </ul>
+    <p class="cap"><b>Fig. 2.</b> Altezza del sole ora per ora. Sotto la curva, la copertura nuvolosa prevista e le ore di sole diretto nel punto scelto.</p>
   </div>
 
-<style>
-.light{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
-.meter{grid-column:1/-1;height:8px;border-radius:8px;background:linear-gradient(90deg,var(--night),var(--blue) 30%,var(--gold) 55%,var(--day) 78%,var(--harsh));position:relative}
-.meter b{position:absolute;top:-4px;width:4px;height:16px;margin-left:-2px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 2px var(--card)}
-.light strong{font-weight:600;font-variant-numeric:tabular-nums}
-.verdict{border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:600;background:var(--sunlit)}
-.verdict.weak{background:var(--shade)}.verdict.hard{background:var(--harsh)}
-.sub{grid-column:1/-1;margin:0;font-size:12.5px;color:var(--ink-soft)}
-.point{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
-.point i{flex:none;width:12px;height:12px;margin-top:3px;border-radius:50%;background:var(--shade);box-shadow:0 0 0 3px var(--card)}
-.point i.on{background:var(--sunlit)}
-.point p{margin:0}.point p+p{font-size:12.5px;color:var(--ink-soft)}
-.point strong{font-weight:600}
-</style>
+  <h2 class="h">Che luce c’è</h2>
+  <p class="lead" id="advice">&nbsp;</p>
   <div class="light">
-    <span>Luce stimata <strong id="lux">—</strong></span>
+    <span class="big" id="lux">—</span>
     <span class="verdict" id="verdict">—</span>
-    <div class="meter" aria-hidden="true"><b id="needle" style="left:60%"></b></div>
-    <p class="sub" id="advice">&nbsp;</p>
+    <div class="meter" aria-hidden="true"><b id="needle" style="left:60%"></b><span style="left:0">1 lux</span><span style="left:39.4%">100</span><span style="left:59%">1.000</span><span style="left:78.7%">10.000</span></div>
   </div>
-  <div class="point">
-    <i id="ptDot"></i>
-    <div><p><strong id="ptNow">Punto scelto</strong></p><p id="ptDay">&nbsp;</p><button type="button" class="mini" id="recenter">Centra la mappa qui</button></div>
-  </div>
-  <div class="eclbox" id="eclBox">
-    <h3 class="sec">Eclissi</h3>
-    <div class="ecards" id="eclCards"><p class="note">Calcolo le prossime eclissi…</p></div>
-    <button type="button" class="mini" id="eclAll">Tutte le eclissi visibili da qui</button>
-  </div>
+  <div class="ptline" style="margin-top:18px"><i id="ptDotS"></i><div><p><strong id="ptNowS"></strong></p><p id="ptDayS"></p></div></div>
+  <button type="button" class="mini" id="toMap" style="margin-top:12px">Scegli il punto sulla mappa</button>
 
-<style>
-.date{display:flex;flex-direction:column;gap:6px}
-.daterow{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.daterow h2{margin:0;font:400 22px/1.1 var(--display)}
-.daterow span{font-size:12.5px;color:var(--ink-soft);text-align:right}
-#doy{-webkit-appearance:none;appearance:none;width:100%;height:28px;margin:0;background:none}
-#doy::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,#c9d3f0,#cfe6d6 25%,#fbeec0 47%,#f8d3ae 72%,#c9d3f0)}
-#doy::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(90deg,#c9d3f0,#cfe6d6 25%,#fbeec0 47%,#f8d3ae 72%,#c9d3f0)}
-#doy::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--card);border:2px solid var(--ink)}
-#doy::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--card);border:2px solid var(--ink)}
-.months{display:grid;grid-template-columns:repeat(12,1fr);font-size:10.5px;color:var(--ink-soft);text-align:center;text-transform:uppercase}
-.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-.quick button{min-width:34px;border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:5px 11px;font-size:12.5px}
-.quick button:hover{border-color:var(--ink-soft)}
-</style>
-  <div class="date">
-    <div class="daterow"><h2 id="dateLabel">&nbsp;</h2><span id="dayLen">&nbsp;</span></div>
-    <input type="range" id="doy" min="0" max="364" step="1" value="0" aria-label="Giorno dell'anno">
-    <div class="months" aria-hidden="true"><span>g</span><span>f</span><span>m</span><span>a</span><span>m</span><span>g</span><span>l</span><span>a</span><span>s</span><span>o</span><span>n</span><span>d</span></div>
+  <h2 class="h">Gli orari della luce</h2>
+  <div class="times" id="times"></div>
+  <p class="note">Alba, tramonto e fasce di luce valgono per l’orizzonte libero. Palazzi e rilievi possono anticipare l’ombra: lo vedi nel punto scelto e nella mappa «Ultimo sole».</p>
+
+  <div id="calSec">
+    <h2 class="h" id="dateLabel">&nbsp;</h2>
+    <div class="daterow"><span id="dayLen">&nbsp;</span></div>
+    <div class="year"><canvas id="yearCv" aria-hidden="true"></canvas><input type="range" id="doy" min="0" max="364" step="1" value="0" aria-label="Giorno dell'anno"></div>
+    <p class="cap"><b>Fig. 3.</b> Alba e tramonto lungo l’anno, all’ora locale: gli scalini sono il cambio dell’ora. Scorri sul diagramma per scegliere il giorno.</p>
     <div class="quick" id="quick">
-      <button type="button" id="prevDay" aria-label="Giorno precedente">‹</button>
-      <button type="button" id="nextDay" aria-label="Giorno successivo">›</button>
-      <button type="button" data-d="today">Oggi</button>
-      <button type="button" data-d="3-20">20 mar</button>
-      <button type="button" data-d="6-21">21 giu</button>
-      <button type="button" data-d="9-23">23 set</button>
-      <button type="button" data-d="12-21">21 dic</button>
+      <button type="button" class="mini" id="prevDay" aria-label="Giorno precedente">‹</button>
+      <button type="button" class="mini" id="nextDay" aria-label="Giorno successivo">›</button>
+      <button type="button" class="mini" data-d="today">Oggi</button>
+      <button type="button" class="mini" data-d="3-20">20 mar</button>
+      <button type="button" class="mini" data-d="6-21">21 giu</button>
+      <button type="button" class="mini" data-d="9-23">23 set</button>
+      <button type="button" class="mini" data-d="12-21">21 dic</button>
     </div>
   </div>
 
-<style>
-.sec{margin:0 0 7px;font:600 11px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);display:flex;gap:8px;align-items:center}
-.sec em{font-style:normal;letter-spacing:.04em;border:1px dashed var(--ink-soft);border-radius:99px;padding:2px 7px;font-size:10px}
-.times{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.times button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;border:1px solid var(--line);border-left-width:5px;background:var(--card);border-radius:9px;padding:7px 10px;font-size:12.5px}
-.times button b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.times .wide{grid-column:1/-1}
-.meteo{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;text-align:center;font-size:11px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
-.meteo div{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0;border-radius:9px;background:var(--paper)}
-.meteo svg{width:26px;height:22px}
-.meteo b{font-weight:600;color:var(--ink)}
-.note{margin:0;font-size:12px;color:var(--ink-soft);max-width:62ch}
-.note:empty{display:none}
-.mini{align-self:flex-start;margin-top:7px;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 11px;font-size:12.5px}
-.mini:hover{border-color:var(--ink-soft)}
-.data{display:flex;flex-direction:column;gap:8px}.data .sec{margin:0}.data .mini{margin-top:0}
-.def{display:flex;flex-direction:column;gap:2px;font-size:12.5px}
-.def output{font-weight:600;font-variant-numeric:tabular-nums}
-.def input{width:100%;accent-color:var(--ink);height:28px;margin:0}
-.warnbox{border:1px solid var(--harsh);background:#fdf1ef;border-radius:10px;padding:8px 11px;font-size:12.5px}.warnbox p{margin:0}
-.credits a{color:inherit}
-.meteo[hidden]+.note{margin-top:0}
-</style>
-  <div>
-    <h3 class="sec">Orari chiave</h3>
-    <div class="times" id="times"></div>
-  </div>
-  <p class="note">Alba, tramonto e fasce di luce valgono per l’orizzonte libero. Palazzi e rilievi possono anticipare l’ombra: lo vedi nel punto scelto e nella mappa «Ultimo sole».</p>
-  <div>
-    <h3 class="sec">Nuvolosità prevista <em>Open-Meteo</em></h3>
-    <div class="meteo" id="meteo"></div>
-    <p class="note" id="wxNote"></p>
-  </div>
-  <div class="data">
-    <h3 class="sec">Dati della zona</h3>
-    <p class="note" id="info">In caricamento…</p>
-    <label class="def" id="defRow" hidden><span>Altezza stimata dei palazzi senza dato <output id="defOut" for="defH">12 m</output></span><input type="range" id="defH" min="4" max="40" step="1" value="12"></label>
-    <div class="warnbox" id="warnBox" hidden><p id="warn"></p></div>
-    <button type="button" class="mini" id="retry">Ricarica i dati della zona</button>
-    <p class="note credits">Mappa e palazzi © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), tramite <a href="https://openfreemap.org/">OpenFreeMap</a> e <a href="https://openmaptiles.org/">© OpenMapTiles</a>, oppure Overpass API. Rilievi: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>, Mapzen su AWS; Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers. <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), usato anche per la ricerca dei luoghi; nomi dei luoghi da GeoNames. Eclissi calcolate con <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a> di Don Cross (licenza MIT). La luce in lux è una stima.</p>
-  </div>
+  <h2 class="h">Prossima eclissi</h2>
+  <div class="solebox" id="eclCards" style="margin-top:14px"><p class="note">Calcolo le prossime eclissi…</p></div>
+  <button type="button" class="mini" id="eclAll" style="margin-top:12px">Tutte le eclissi visibili da qui</button>
 </section>
 
+<section class="page grain" id="pgAria" aria-label="Atmosfera">
+  <h2 id="airTitle">Atmosfera</h2>
+  <p class="lead" id="airLead"></p>
+  <div id="airOn">
+    <div class="sect" id="sect"><canvas id="sectCv" role="img" aria-label="Sezione del cielo nella giornata: nuvole basse, medie e alte, pioggia e percorso del sole"></canvas><div class="head" id="head3"></div></div>
+    <div class="hours" aria-hidden="true"><span style="left:0">0</span><span style="left:25%">6</span><span style="left:50%">12</span><span style="left:75%">18</span><span style="left:100%">24</span></div>
+    <p class="cap"><b>Fig. 4.</b> Sezione del cielo nella giornata. Le nuvole sono alla loro quota: più il tratteggio è fitto, più il cielo è coperto. In basso, la probabilità di pioggia. Trascina per cambiare ora.</p>
+    <dl class="gauge" id="gauge"></dl>
+  </div>
+  <p class="note" id="wxNote"></p>
+  <div class="meteo" id="meteo"></div>
+
+  <h2 class="h">Per fotografare</h2>
+  <div class="genres" id="genres"></div>
+  <p class="note">Ogni giudizio confronta le previsioni Open-Meteo e il calcolo astronomico con le soglie scritte accanto; la prima riga è quella decisiva. Le soglie sono regole pratiche scelte per questa app, non una misura della bellezza della luce. L’inquinamento luminoso non è nei dati.</p>
+
+  <h2 class="h">La luna di questa notte</h2>
+  <div class="moon" id="moonBox"></div>
+</section>
+
+<section class="page" id="eclSheet" aria-label="Eclissi">
+  <div class="ehd"><h2 id="eclTitle">Eclissi visibili da qui</h2></div>
+  <div id="eclBody"></div>
+</section>
+
+<form class="sheet grain" id="sheet" hidden>
+  <h2>Scegli il luogo <button type="button" class="x" id="sheetClose" aria-label="Chiudi">×</button></h2>
+  <div class="row">
+    <input id="q" type="search" autocomplete="off" placeholder="Località oppure coordinate" aria-label="Località oppure coordinate">
+    <button type="submit" class="go">Cerca</button>
+  </div>
+  <button type="button" class="mini alt" id="gps">Usa la mia posizione</button>
+  <ul id="results"></ul>
+  <p class="note" id="sheetMsg">La ricerca trova città, quartieri e frazioni. Per un punto preciso incolla le coordinate (es. 44.4071, 8.9338) oppure tocca la mappa e scegli «Centra la mappa qui».</p>
+  <h2 class="h" style="display:block">Dati della zona</h2>
+  <p class="note" id="info">In caricamento…</p>
+  <label class="def" id="defRow" hidden><span>Altezza stimata dei palazzi senza dato <output id="defOut" for="defH">12 m</output></span><input type="range" id="defH" min="4" max="40" step="1" value="12"></label>
+  <div class="warnbox" id="warnBox" hidden><p id="warn"></p></div>
+  <button type="button" class="mini" id="retry" style="margin-top:12px">Ricarica i dati della zona</button>
+  <p class="note credits">Mappa e palazzi © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), tramite <a href="https://openfreemap.org/">OpenFreeMap</a> e <a href="https://openmaptiles.org/">© OpenMapTiles</a>, oppure Overpass API. Rilievi: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>, Mapzen su AWS; Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers. <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), usato anche per la ricerca dei luoghi; nomi dei luoghi da GeoNames. Eclissi calcolate con <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a> di Don Cross (licenza MIT). Coste del globo: Natural Earth, pubblico dominio. La luce in lux è una stima.</p>
+</form>
+
+<div class="slip loader" id="loader" role="status">
+  <strong id="ldTitle">Carico la zona…</strong>
+  <ul>
+    <li>Rilievi <b id="ldDem">…</b></li>
+    <li>Meteo <b id="ldWx">…</b></li>
+  </ul>
+</div>
+</div>
+
+<nav class="tabs grain" aria-label="Tavole">
+  <button type="button" data-tab="sole" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="f" cx="12" cy="10" r="4"/><path d="M2 18.5h20M12 1.8v1.8M5.4 4.4l1.3 1.3M18.6 4.4l-1.3 1.3M3 11h1.9M19.1 11H21"/></svg>Sole</button>
+  <button type="button" data-tab="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M4 20V9l5-3v14z"/><path d="M4 20V9l5-3v14M9 12h6v8M15 20l6-3v-3l-6-2M2 20h20"/></svg>Mappa</button>
+  <button type="button" data-tab="aria"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="f" cx="15.5" cy="7.5" r="3.7"/><path d="M3 13.5h14M6 17h15M3 20.500h11"/></svg>Atmosfera</button>
+  <button type="button" data-tab="ecl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="f" cx="10.500" cy="12" r="7"/><circle cx="14.500" cy="10.500" r="6.500" fill="#f1eadb"/></svg>Eclissi</button>
+</nav>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>/* decodifica tessere vettoriali: pbf 3.2.1 + @mapbox/vector-tile 1.3.1, licenza BSD-3-Clause */
@@ -745,7 +883,49 @@ var ECL=(function(){
   /* posizione del corpo (Sole o Luna) a un istante per l'osservatore */
   function bodyAt(body,t,lat,lon,elev){lib();var obs=new A.Observer(lat,lon,elev||0),tm=A.MakeTime(new Date(t));return body==='sun'?solarAt(tm,obs):moonAt(tm,obs)}
   function sidereal(t){lib();return A.SiderealTime(A.MakeTime(new Date(t)))}
-  return {all:all,solar:solar,lunar:lunar,bodyAt:bodyAt,sidereal:sidereal,ready:function(){return !!lib()}};
+  /* ---------- geometria per le figure (non cambia i calcoli sopra) ---------- */
+  function vlen(a){return Math.sqrt(a[0]*a[0]+a[1]*a[1]+a[2]*a[2])}
+  function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}
+  function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}
+  function geoKm(body,tm){var v=A.RotateVector(A.Rotation_EQJ_EQD(tm),A.GeoVector(body,tm,true));return [v.x*AU,v.y*AU,v.z*AU]}
+  /* Luna rispetto al Sole vista dall'osservatore: zenit in alto, unità = raggi del Sole */
+  function sunView(t,lat,lon){
+    lib();var obs=new A.Observer(lat,lon,0),tm=A.MakeTime(new Date(t));
+    function p(b){var q=A.Equator(b,tm,obs,true,true),h=A.Horizon(tm,obs,q.ra,q.dec);return {ra:q.ra,dec:q.dec,d:q.dist,alt:h.altitude,az:h.azimuth}}
+    var s=p(A.Body.Sun),m=p(A.Body.Moon),R=Math.asin(SUN_R/(s.d*AU)),r=Math.asin(MOON_R/(m.d*AU)),d=sep(s.ra,s.dec,m.ra,m.dec);
+    return {x:(((m.az-s.az+540)%360)-180)*RAD*Math.cos((s.alt+m.alt)/2*RAD)/R,y:(m.alt-s.alt)*RAD/R,k:r/R,d:d/R,obsc:overlap(R,r,d),alt:s.alt,az:s.az,R:R/RAD};
+  }
+  /* Luna rispetto all'ombra della Terra: nord in alto, est a sinistra, unità = raggi della Luna */
+  function moonView(t){
+    lib();var tm=A.MakeTime(new Date(t)),s=geoKm(A.Body.Sun,tm),m=geoKm(A.Body.Moon,tm),dir=[-s[0],-s[1],-s[2]];
+    var u=dot(dir,m)/dot(dir,dir),off=[m[0]-u*dir[0],m[1]-u*dir[1],m[2]-u*dir[2]],L=vlen(dir),ax=[dir[0]/L,dir[1]/L,dir[2]/L];
+    var ea=cross([0,0,1],ax),el=vlen(ea);ea=[ea[0]/el,ea[1]/el,ea[2]/el];var no=cross(ax,ea),ER=6459;
+    var um=(SUN_R-(1+u)*(SUN_R-ER))/MOON_R,pe=(-SUN_R+(1+u)*(SUN_R+ER))/MOON_R,x=-dot(off,ea)/MOON_R,y=dot(off,no)/MOON_R,d=Math.hypot(x,y);
+    return {x:x,y:y,d:d,umbra:um,pen:pe,obsc:overlap(1,um,d)};
+  }
+  /* vettori di Sole e Luna solidali con la Terra, in km */
+  function earthFixed(t){
+    lib();var tm=A.MakeTime(new Date(t)),g=A.SiderealTime(tm)*15*RAD,c=Math.cos(g),n=Math.sin(g);
+    function r(v){return [v[0]*c+v[1]*n,-v[0]*n+v[1]*c,v[2]]}
+    return {s:r(geoKm(A.Body.Sun,tm)),m:r(geoKm(A.Body.Moon,tm))};
+  }
+  function site(lat,lon){
+    var f=1/298.257223563,a=6378.137,e2=f*(2-f),sl=Math.sin(lat*RAD),cl=Math.cos(lat*RAD),n=a/Math.sqrt(1-e2*sl*sl),co=Math.cos(lon*RAD),so=Math.sin(lon*RAD);
+    return {p:[n*cl*co,n*cl*so,n*(1-e2)*sl],u:[cl*co,cl*so,sl]};
+  }
+  function siteObsc(S,E){
+    var a=[E.s[0]-S.p[0],E.s[1]-S.p[1],E.s[2]-S.p[2]];if(dot(a,S.u)<=0)return 0;
+    var b=[E.m[0]-S.p[0],E.m[1]-S.p[1],E.m[2]-S.p[2]],la=vlen(a),lb=vlen(b),x=cross(a,b),d=Math.atan2(vlen(x),dot(a,b));
+    return overlap(Math.asin(SUN_R/la),Math.asin(MOON_R/lb),d);
+  }
+  function siteMoonUp(S,E){return dot([E.m[0]-S.p[0],E.m[1]-S.p[1],E.m[2]-S.p[2]],S.u)>0}
+  /* punto della superficie toccato dall'asse dell'ombra lunare: linea centrale dell'eclissi */
+  function axisPoint(E){
+    var q=1/(1-1/298.257223563),a=6378.137,m=[E.m[0],E.m[1],E.m[2]*q],d=[E.m[0]-E.s[0],E.m[1]-E.s[1],(E.m[2]-E.s[2])*q];
+    var A2=dot(d,d),B=2*dot(m,d),C=dot(m,m)-a*a,D=B*B-4*A2*C;if(D<0)return null;var l=(-B-Math.sqrt(D))/(2*A2),p=[m[0]+l*d[0],m[1]+l*d[1],m[2]+l*d[2]];
+    return [Math.atan2(p[2]*q,Math.hypot(p[0],p[1]))/RAD,Math.atan2(p[1],p[0])/RAD];
+  }
+  return {sunView:sunView,moonView:moonView,earthFixed:earthFixed,site:site,siteObsc:siteObsc,siteMoonUp:siteMoonUp,axisPoint:axisPoint,all:all,solar:solar,lunar:lunar,bodyAt:bodyAt,sidereal:sidereal,ready:function(){return !!lib()}};
 })();
 window.ECL=ECL;
 </script>
@@ -801,7 +981,7 @@ function computeDay(){
     goldB:cross(6,0),set:cross(-0.833,0),blueB:cross(-4,0),blueBend:cross(-6,0)};
 }
 function phaseOf(a){return a<-6?'night':a<-4?'blue':a<6?'gold':a<45?'day':'harsh'}
-var PHASE={night:['Notte','#5d5a86'],blue:['Ora blu','#9fb0ea'],gold:['Ora dorata','#f8c79b'],day:['Giorno','#fbeec0'],harsh:['Luce dura','#f2a59d']};
+var PHASE={night:['Notte','#26344b'],blue:['Ora blu','#8fa7b5'],gold:['Ora dorata','#c9743a'],day:['Giorno','#e6d8ac'],harsh:['Luce dura','#dba93a']};
 /* stima dell'illuminamento al suolo: modello IES cielo sereno / coperto, miscelati con la nuvolosità */
 function lux(a,c){
   var s=Math.sin(Math.max(a,0)*RAD), clear=800, over=300;
@@ -936,15 +1116,17 @@ function clipRect(pts,E){
   return o;
 }
 function ringArea(r){var a=0;for(var i=0;i<r.length;i++){var p=r[i],q=r[(i+1)%r.length];a+=p.x*q.y-q.x*p.y}return a}
+/* ripete una richiesta fallita, con una pausa crescente */
+function again(f,n){return f().catch(function(e){if(n<=0)throw e;return new Promise(function(r){setTimeout(r,n>1?700:2000)}).then(function(){return again(f,n-1)})})}
 function loadVT(){
   var h=HALF+30,sw=xz2ll(-h,h),ne=xz2ll(h,-h),z=VTZ,n=Math.pow(2,z);
   var x0=Math.floor(lonToX(sw[1],z)/256),x1=Math.floor(lonToX(ne[1],z)/256),y0=Math.floor(latToY(ne[0],z)/256),y1=Math.floor(latToY(sw[0],z)/256);
-  var tp=vtTpl?Promise.resolve(vtTpl):timed(VT_JSON,{},12000).then(function(j){var u=j&&j.tiles&&j.tiles[0];if(!u)throw new Error('tilejson');vtTpl=u;return u});
+  var tp=vtTpl?Promise.resolve(vtTpl):again(function(){return timed(VT_JSON,{},12000)},2).then(function(j){var u=j&&j.tiles&&j.tiles[0];if(!u)throw new Error('tilejson');vtTpl=u;return u});
   return tp.then(function(tpl){
-    var out={b:[],r:[],a:[],t:Date.now()},jobs=[];
+    var out={b:[],r:[],a:[],t:Date.now()},jobs=[],got=0,lost=0;
     for(var ty=y0;ty<=y1;ty++)for(var tx=x0;tx<=x1;tx++)(function(tx,ty){
       var url=tpl.replace('{z}',z).replace('{x}',tx).replace('{y}',ty);
-      jobs.push(timed(url,{},25000,'buf').then(function(buf){readTile(window.MVT.decode(buf),tx,ty)}));
+      jobs.push(again(function(){return timed(url,{},20000,'buf')},2).then(function(buf){readTile(window.MVT.decode(buf),tx,ty);got++},function(){lost++}));
     })(tx,ty);
     function conv(ext,tx,ty){return function(pt){var X=(tx+pt[0]/ext)/n,Y=(ty+pt[1]/ext)/n,lat=Math.atan(Math.sinh(Math.PI*(1-2*Y)))/RAD,q=ll2xz(lat,X*360-180);return [Math.round(q[0]*10)/10,Math.round(q[1]*10)/10]}}
     function flat(list){var f=[];list.forEach(function(p){f.push(p[0],p[1])});return f}
@@ -970,7 +1152,7 @@ function loadVT(){
         polys(ft,function(r){var c2=clipRect(r,ly.extent);if(c2.length>2)out.a.push({p:flat(c2.map(cv)),k:k})});
       }});
     }
-    return Promise.all(jobs).then(function(){out.src='vt';return out});
+    return Promise.all(jobs).then(function(){if(!got)throw new Error('tessere');out.src='vt';out.lost=lost;return out});
   });
 }
 function idb(){
@@ -1003,8 +1185,8 @@ function loadOSM(force){
       .catch(function(e){if(e&&e.message==='cambiato')throw e;return net(i+1)});
   }
   function fresh(){
-    return loadVT().then(function(s){if(S.lat!==la||S.lon!==lo)throw new Error('cambiato');cachePut(key,s);return s})
-      .catch(function(e){if(e&&e.message==='cambiato')throw e;return net(0)});
+    return loadVT().then(function(s){if(S.lat!==la||S.lon!==lo)throw new Error('cambiato');if(!s.lost)cachePut(key,s);return s})
+      .catch(function(e){if(e&&e.message==='cambiato')throw e;vtTpl=null;return net(0)});
   }
   if(force)return fresh();
   return cacheGet(key).then(function(c){return c&&Date.now()-c.t<30*864e5?c:fresh()});
@@ -1012,12 +1194,14 @@ function loadOSM(force){
 
 /* ---------- meteo: Open-Meteo ---------- */
 function loadWeather(){
-  var u=METEO+'?latitude='+S.lat.toFixed(4)+'&longitude='+S.lon.toFixed(4)+'&hourly=cloud_cover,precipitation_probability,weather_code&timezone=auto&forecast_days=16&past_days=1';
-  return timed(u,{},15000).then(function(j){
+  var base='cloud_cover,precipitation_probability,weather_code',end='&timezone=auto&forecast_days=16&past_days=1',u=METEO+'?latitude='+S.lat.toFixed(4)+'&longitude='+S.lon.toFixed(4)+'&hourly=';
+  var X={t:'temperature_2m',hu:'relative_humidity_2m',ws:'wind_speed_10m',wd:'wind_direction_10m',vi:'visibility',cl:'cloud_cover_low',cm:'cloud_cover_mid',ch:'cloud_cover_high',pr:'precipitation'},XK=Object.keys(X);
+  return timed(u+base+','+XK.map(function(k){return X[k]}).join(',')+end,{},15000).catch(function(){return timed(u+base+end,{},15000)}).then(function(j){
     if(!j||!j.hourly||!j.hourly.time)throw new Error('meteo');
     var days={},h=j.hourly;
     h.time.forEach(function(t,i){
-      var d=t.slice(0,10),hr=+t.slice(11,13);if(!days[d])days[d]={c:[],p:[],w:[]};
+      var d=t.slice(0,10),hr=+t.slice(11,13);if(!days[d]){days[d]={c:[],p:[],w:[]};XK.forEach(function(k){days[d][k]=[]})}
+      XK.forEach(function(k){days[d][k][hr]=h[X[k]]?h[X[k]][i]:null});
       days[d].c[hr]=h.cloud_cover?h.cloud_cover[i]:null;days[d].p[hr]=h.precipitation_probability?h.precipitation_probability[i]:null;days[d].w[hr]=h.weather_code?h.weather_code[i]:null;
     });
     return {tz:j.timezone,days:days};
@@ -1041,7 +1225,7 @@ function dayWeather(){
 function cloudAt(min){if(!clouds)return 0;var h=min/60,i=Math.min(23,Math.floor(h)),f=h-i;return clouds[i]*(1-f)+clouds[i+1]*f}
 
 /* ---------- mondo: griglie di quota, palazzi, orizzonte ---------- */
-var PAL=[0xf6d9c9,0xf9e6b8,0xf3c6b4,0xf7efe2,0xe9d3d9,0xfbdcae,0xdfe6d2];
+var PAL=[0xefe4cd,0xe9dcc2,0xf3ebda,0xe5d6ba,0xeee0c8,0xebdcc0,0xf1e7d2];
 function bHeight(b){if(b.h)return Math.max(2,Math.min(250,b.h));if(b.l)return b.l*3.1+0.5;if(b.k||b.area<30)return 3.5;return S.defH}
 function prepBuildings(osm){
   var B=[],known=[];
@@ -1122,7 +1306,7 @@ function latticeInterp(o,x,z){
 
 /* ---------- scena 3D ---------- */
 var T=window.THREE, stage=$('stage'), G=null, dirty=true;
-var SKY=[[-12,0x3f3d66,0x5c5a8a],[-6,0x55558f,0x8a86c4],[-4,0x7483c8,0xc5b4e2],[0,0xa9b9e8,0xf8c3a8],[6,0xb9d0ef,0xfbe0c0],[20,0xc3ddf3,0xeef3f8],[90,0xbcdaf5,0xf1f6fb]];
+var SKY=[[-12,0x1b2738,0x2b3a52],[-6,0x2d3f59,0x566a80],[-4,0x4c637c,0x97a3a8],[0,0x94abb8,0xdfae88],[6,0xabbfc7,0xecd8b2],[20,0xb9cbd1,0xe9e4d4],[90,0xb1c6cf,0xe5e4d7]];
 function skyAt(a){
   if(a<=SKY[0][0])return [hex3(SKY[0][1]),hex3(SKY[0][2])];
   for(var i=1;i<SKY.length;i++)if(a<=SKY[i][0]){var t=(a-SKY[i-1][0])/(SKY[i][0]-SKY[i-1][0]);return [mix(hex3(SKY[i-1][1]),hex3(SKY[i][1]),t),mix(hex3(SKY[i-1][2]),hex3(SKY[i][2]),t)]}
@@ -1130,7 +1314,7 @@ function skyAt(a){
 }
 function textSprite(txt,col,px){
   var c=document.createElement('canvas');c.width=c.height=96;var g=c.getContext('2d');
-  g.font='600 '+px+'px Onest, system-ui, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=col;g.fillText(txt,48,50);
+  g.font='600 '+px+'px '+SERIF;g.textAlign='center';g.textBaseline='middle';g.fillStyle=col;g.fillText(txt,48,50);
   return new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false}));
 }
 function init3d(){
@@ -1154,20 +1338,20 @@ function init3d(){
   gr.addColorStop(0,'rgba(255,226,170,.75)');gr.addColorStop(1,'rgba(255,226,170,0)');gx.fillStyle=gr;gx.fillRect(0,0,128,128);
   g.glow=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(gc),transparent:true,depthWrite:false}));g.glow.scale.set(150*KS,150*KS,1);g.scene.add(g.glow);
   g.arcGeo=new T.BufferGeometry();g.arcGeo.setAttribute('position',new T.BufferAttribute(new Float32Array(300*3),3));
-  var arc=new T.Line(g.arcGeo,new T.LineBasicMaterial({color:0xe2a172,transparent:true,opacity:.85}));arc.frustumCulled=false;g.scene.add(arc);
+  var arc=new T.Line(g.arcGeo,new T.LineBasicMaterial({color:0xb9602f,transparent:true,opacity:.85}));arc.frustumCulled=false;g.scene.add(arc);
   g.dotGeo=new T.BufferGeometry();g.dotGeo.setAttribute('position',new T.BufferAttribute(new Float32Array(24*3),3));
-  var dots=new T.Points(g.dotGeo,new T.PointsMaterial({color:0xcf8554,size:6,sizeAttenuation:false}));dots.frustumCulled=false;g.scene.add(dots);
-  g.hours=[];for(i=0;i<24;i++){var sp=textSprite(String(i),'#6a6585',40);sp.scale.set(36*KS,36*KS,1);sp.visible=false;g.scene.add(sp);g.hours.push(sp)}
-  g.card=[];[['N',0,-1,'#3b3654',50],['S',0,1,'#6a6585',40],['E',1,0,'#6a6585',40],['O',-1,0,'#6a6585',40]].forEach(function(d){
+  var dots=new T.Points(g.dotGeo,new T.PointsMaterial({color:0x9a4d22,size:6,sizeAttenuation:false}));dots.frustumCulled=false;g.scene.add(dots);
+  g.hours=[];for(i=0;i<24;i++){var sp=textSprite(String(i),'#5a4838',44);sp.scale.set(36*KS,36*KS,1);sp.visible=false;g.scene.add(sp);g.hours.push(sp)}
+  g.card=[];[['N',0,-1,'#3a2c22',68],['S',0,1,'#6a5a4b',56],['E',1,0,'#6a5a4b',56],['O',-1,0,'#6a5a4b',56]].forEach(function(d){
     var sp=textSprite(d[0],d[3],d[4]);sp.scale.set(58*KS,58*KS,1);sp.userData=d;g.scene.add(sp);g.card.push(sp)});
-  g.eb=new T.Mesh(new T.SphereGeometry(13*KS,24,16),new T.MeshBasicMaterial({color:0xd8cfe3}));g.eb.visible=false;g.scene.add(g.eb);
+  g.eb=new T.Mesh(new T.SphereGeometry(13*KS,24,16),new T.MeshBasicMaterial({color:0xeee5d2}));g.eb.visible=false;g.scene.add(g.eb);
   g.eArcGeo=new T.BufferGeometry();g.eArcGeo.setAttribute('position',new T.BufferAttribute(new Float32Array(400*3),3));g.eArcGeo.setDrawRange(0,0);
-  var earc=new T.Line(g.eArcGeo,new T.LineBasicMaterial({color:0x3b3654,transparent:true,opacity:.75}));earc.frustumCulled=false;g.scene.add(earc);
+  var earc=new T.Line(g.eArcGeo,new T.LineBasicMaterial({color:0x3a2c22,transparent:true,opacity:.75}));earc.frustumCulled=false;g.scene.add(earc);
   g.pin=new T.Group();
-  var pm=new T.MeshBasicMaterial({color:0x3b3654});
+  var pm=new T.MeshBasicMaterial({color:0x3a2c22});
   var stem=new T.Mesh(new T.CylinderGeometry(0.8,0.8,22,8),pm);stem.position.y=11;g.pin.add(stem);
   var head=new T.Mesh(new T.SphereGeometry(6,16,12),pm);head.position.y=25;g.pin.add(head);
-  var ring=new T.Mesh(new T.RingGeometry(6.5,9,32).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0x3b3654,transparent:true,opacity:.55,side:T.DoubleSide}));ring.position.y=0.5;g.pin.add(ring);
+  var ring=new T.Mesh(new T.RingGeometry(6.5,9,32).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0x3a2c22,transparent:true,opacity:.55,side:T.DoubleSide}));ring.position.y=0.5;g.pin.add(ring);
   g.pin.visible=false;g.scene.add(g.pin);
   var w=stage.clientWidth||600,h2=stage.clientHeight||400,asp=w/h2,tan=Math.tan(18*RAD);
   var dist=Math.max(1125,560/(tan*asp))*KS*0.72,dv=new T.Vector3(-0.34,0.6,0.72).normalize();
@@ -1187,7 +1371,7 @@ function init3d(){
     if(hit.object===g.bld&&hit.face){var n=hit.face.normal;setPoint({x:p.x+n.x*0.4,y:p.y+n.y*0.4,z:p.z+n.z*0.4,bid:g.triB[hit.faceIndex],n:[n.x,n.y,n.z]})}
     else setPoint({x:p.x,y:groundH(p.x,p.z)+0.5,z:p.z,bid:-1,n:null});
   });
-  function size(){var w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;g.renderer.setSize(w,h,false);g.camera.aspect=w/h;g.camera.updateProjectionMatrix();dirty=true}
+  function size(){var w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;g.renderer.setSize(w,h,false);g.camera.aspect=w/h;g.camera.updateProjectionMatrix();if(G)viewShift();dirty=true}
   if(window.ResizeObserver)new ResizeObserver(size).observe(stage);else window.addEventListener('resize',size);
   size();
   return g;
@@ -1209,7 +1393,7 @@ function buildScene(){
   for(q=0;q<P.length;q++){var a=P[q],b2=P[(q+1)%P.length],ya=groundH(a[0],a[1]),yb=groundH(b2[0],b2[1]);
     rim.push(a[0],ya,a[1], b2[0],yb,b2[1], b2[0],lo,b2[1], a[0],ya,a[1], b2[0],lo,b2[1], a[0],lo,a[1])}
   var rg=new T.BufferGeometry();rg.setAttribute('position',new T.Float32BufferAttribute(rim,3));rg.computeVertexNormals();
-  if(!g.rmat)g.rmat=new T.MeshLambertMaterial({color:0xe6dfee,side:T.DoubleSide});
+  if(!g.rmat)g.rmat=new T.MeshLambertMaterial({color:0xcdbfa4,side:T.DoubleSide});
   g.world.add(new T.Mesh(rg,g.rmat));
   g.card.forEach(function(sp){var d=sp.userData;sp.position.set(d[1]*(HALF+34*KS),groundH(d[1]*HALF,d[2]*HALF)+20*KS,d[2]*(HALF+34*KS))});
   var cy=groundH(0,0);
@@ -1223,7 +1407,7 @@ function buildBuildingMesh(){
   var pos=[],col=[],tri=[];
   function pc(c,n){for(var i=0;i<n;i++)col.push(c[0]/255,c[1]/255,c[2]/255)}
   W.b.forEach(function(b,k){
-    var r=b.ring,n=r.length,y0=b.base,y1=b.top,i,wc=hex3(b.col),rc=mix(wc,[248,245,240],0.5),faces;
+    var r=b.ring,n=r.length,y0=b.base,y1=b.top,i,wc=hex3(b.col),rc=mix(wc,[250,246,236],0.55),faces;
     try{faces=T.ShapeUtils.triangulateShape(r.map(function(p){return new T.Vector2(p[0],p[1])}),[])}catch(e){faces=[]}
     faces.forEach(function(f){
       var a=r[f[0]],bb=r[f[1]],cc=r[f[2]];if(!a||!bb||!cc)return;
@@ -1240,6 +1424,18 @@ function buildBuildingMesh(){
   if(!g.bmat)g.bmat=new T.MeshLambertMaterial({vertexColors:true});
   g.bld=new T.Mesh(geo,g.bmat);g.bld.castShadow=g.bld.receiveShadow=true;g.world.add(g.bld);g.triB=tri;dirty=true;
 }
+/* curve di livello: passo secondo il dislivello della zona, quota scritta ogni cinque curve */
+function contours(g,f,M,sz,span,heat){
+  if(!W.near)return;var stp=span<=70?5:span<=220?10:span<=500?20:50,k=sz/M,L,lab=[];g.save();g.lineCap='round';
+  for(L=stp;L<9000;L+=stp){var any=false,main=Math.round(L/stp)%5===0,cand=null;g.beginPath();
+    iso(f,M,M,L,function(a,b){any=true;var x=(a[0]+0.5)*k,y=(a[1]+0.5)*k;g.moveTo(x,y);g.lineTo((b[0]+0.5)*k,(b[1]+0.5)*k);
+      if(main&&!cand&&x>sz*0.08&&x<sz*0.92&&y>sz*0.08&&y<sz*0.92&&lab.every(function(q){return Math.hypot(q[0]-x,q[1]-y)>sz*0.13}))cand=[x,y,Math.atan2(b[1]-a[1],b[0]-a[0]),L]});
+    g.strokeStyle=heat?'rgba(42,33,27,.4)':'rgba(132,92,58,'+(main?.9:.55)+')';g.lineWidth=(main?2.2:1.2)*sz/(2*HALF);g.stroke();if(cand)lab.push(cand);
+    if(!any&&L>span+2000)break}
+  g.font='500 '+Math.max(11,10*sz/(2*HALF))+'px '+MONO;g.textAlign='center';g.textBaseline='middle';
+  lab.forEach(function(q){var r=q[2];if(r>Math.PI/2)r-=Math.PI;if(r<-Math.PI/2)r+=Math.PI;g.save();g.translate(q[0],q[1]);g.rotate(r);g.lineWidth=4*sz/(2*HALF);g.strokeStyle='rgba(241,234,219,.9)';g.strokeText(q[3],0,0);g.fillStyle='#7a4a26';g.fillText(q[3],0,0);g.restore()});
+  g.restore();
+}
 /* tessitura del suolo: quote, verde, acqua, strade e nomi delle vie */
 var ROADW={motorway:14,trunk:14,primary:13,secondary:11,tertiary:9,residential:7,unclassified:7,living_street:6,pedestrian:6,service:4,motorway_link:8,trunk_link:8,primary_link:8,secondary_link:7,tertiary_link:7};
 function drawGround(heat,kind){
@@ -1250,7 +1446,7 @@ function drawGround(heat,kind){
   var M=160,sm=document.createElement('canvas');sm.width=sm.height=M;var sg=sm.getContext('2d'),im=sg.createImageData(M,M),lo=1e9,hi=-1e9,hs=new Float32Array(M*M),sea=new Uint8Array(M*M);
   for(j=0;j<M;j++)for(i=0;i<M;i++){var h=W.near?W.near.at(-HALF+(i+0.5)*2*HALF/M,-HALF+(j+0.5)*2*HALF/M):1;hs[j*M+i]=h;sea[j*M+i]=W.raw&&W.raw.at(-HALF+(i+0.5)*2*HALF/M,-HALF+(j+0.5)*2*HALF/M)<0.4?1:0;if(h<lo)lo=h;if(h>hi)hi=h}
   var span=Math.max(40,hi-Math.max(lo,0));
-  for(i=0;i<M*M;i++){var c=sea[i]?[203,230,236]:mix([241,236,227],[205,224,201],smooth(0,1,(hs[i]-Math.max(lo,0))/span));im.data[i*4]=c[0];im.data[i*4+1]=c[1];im.data[i*4+2]=c[2];im.data[i*4+3]=255}
+  for(i=0;i<M*M;i++){var c=sea[i]?[178,200,206]:mix([233,223,202],[176,188,158],smooth(0,1,(hs[i]-Math.max(lo,0))/span));im.data[i*4]=c[0];im.data[i*4+1]=c[1];im.data[i*4+2]=c[2];im.data[i*4+3]=255}
   sg.putImageData(im,0,0);g.imageSmoothingEnabled=true;g.globalAlpha=1;g.drawImage(sm,0,0,sz,sz);
   if(heat){
     var hc=document.createElement('canvas');hc.width=hc.height=HN;var hg=hc.getContext('2d'),hi2=hg.createImageData(HN,HN),win=heatWindow();
@@ -1261,21 +1457,22 @@ function drawGround(heat,kind){
       hi2.data[i*4]=cc[0];hi2.data[i*4+1]=cc[1];hi2.data[i*4+2]=cc[2];hi2.data[i*4+3]=255}
     hg.putImageData(hi2,0,0);g.drawImage(hc,0,0,sz,sz);
   }else{
-    W.areas.forEach(function(a){g.fillStyle=a.k==='w'?'#c4e2ea':a.k==='s'?'#f3e7cb':'#d2e6cc';path(a.p,true);g.fill()});
+    W.areas.forEach(function(a){g.fillStyle=a.k==='w'?'#b2c8ce':a.k==='s'?'#ead9b0':'#b3bf9f';path(a.p,true);g.fill()});
   }
+  contours(g,hs,M,sz,span,heat);
   g.lineCap='round';g.lineJoin='round';g.globalAlpha=heat?0.5:1;
   W.roads.forEach(function(r){
     if(r.lbl)return;
-    if(r.c==='water'){g.strokeStyle='#c4e2ea';g.lineWidth=5*k}
-    else if(r.c==='rail'){g.strokeStyle='#cdc6d8';g.lineWidth=1.6*k}
-    else if(ROADW[r.c]){g.strokeStyle=r.c==='pedestrian'?'#f7f1e8':'#fffdf9';g.lineWidth=ROADW[r.c]*k}
-    else{g.strokeStyle='#e6ddd0';g.lineWidth=1.5*k}
+    if(r.c==='water'){g.strokeStyle='#a9c1c8';g.lineWidth=5*k}
+    else if(r.c==='rail'){g.strokeStyle='#8f8576';g.lineWidth=1.6*k}
+    else if(ROADW[r.c]){g.strokeStyle=r.c==='pedestrian'?'#f6eedd':'#fbf6ea';g.lineWidth=ROADW[r.c]*k}
+    else{g.strokeStyle='#d8c9ab';g.lineWidth=1.5*k}
     path(r.p,false);g.stroke();
   });
   g.globalAlpha=1;
   var best={};
   W.roads.forEach(function(r){if(!r.n||!ROADW[r.c])return;var L=0,q;for(q=2;q<r.p.length;q+=2)L+=Math.hypot(r.p[q]-r.p[q-2],r.p[q+1]-r.p[q-1]);if(!best[r.n]||L>best[r.n].L)best[r.n]={L:L,r:r}});
-  var fpx=Math.max(11,6*k);g.font='600 '+fpx+'px Onest, system-ui, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=heat?'#5b5674':'#8a849f';
+  var fpx=Math.max(11,6*k);g.font='600 '+fpx+'px "Instrument Sans", system-ui, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=heat?'#2a211b':'#66574a';
   Object.keys(best).forEach(function(nm){
     var b=best[nm],p=b.r.p,half=b.L/2,acc=0,q;if(g.measureText(nm).width>b.L*k*0.95)return;
     for(q=2;q<p.length;q+=2){var seg=Math.hypot(p[q]-p[q-2],p[q+1]-p[q-1]);if(acc+seg>=half){
@@ -1301,23 +1498,23 @@ function litFraction(a,az){
 }
 function update3d(a,az,c,frac){
   if(!G)return;
-  var d=sunDir(a,az),sk=skyAt(a),grey=[214,212,226],k=c*0.55*smooth(-8,4,a),cy=G.cy||0;
+  var d=sunDir(a,az),sk=skyAt(a),grey=[190,190,184],k=c*0.55*smooth(-8,4,a),cy=G.cy||0;
   stage.style.setProperty('--sky-top',css(mix(sk[0],grey,k)));stage.style.setProperty('--sky-low',css(mix(sk[1],grey,k)));
   var up=smooth(-0.8,7,a)*frac,heat=S.mode!=='now';
   G.sdir=[d[0],Math.max(d[1],0.02),d[2]];
   G.sun.castShadow=!heat;
   var boost=Math.min(2.2,Math.max(1,0.42/Math.sin(Math.max(a,0.5)*RAD)));
-  G.sun.intensity=heat?0.2:up*0.6*boost*(1-0.85*c);
+  G.sun.intensity=heat?0.2:up*0.6*boost*(1+0.16*(boost-1))*(1-0.85*c);
   var warm=smooth(2,22,a);G.sun.color.setRGB(1,0.80+0.17*warm,0.58+0.36*warm);
   var nightK=smooth(-10,2,a);
-  G.hemi.intensity=heat?0.9:0.36+0.22*nightK+0.14*c*nightK;
+  G.hemi.intensity=heat?0.9:0.37+0.23*nightK+0.16*c*nightK;
   if(heat)G.hemi.color.setRGB(1,1,1);else G.hemi.color.setRGB((150+75*nightK)/255,(160+73*nightK)/255,(215+36*nightK)/255);
   G.ball.visible=G.glow.visible=a>-1.5;
   G.ball.position.set(d[0]*G.R,cy+d[1]*G.R,d[2]*G.R);G.glow.position.copy(G.ball.position);
   G.ball.material.color.setRGB(1,0.78+0.16*warm,0.5+0.32*warm);
   if(S.pt){G.pin.visible=true;G.pin.position.set(S.pt.x,S.pt.y-0.4,S.pt.z)}else G.pin.visible=false;
   if(G.eb){var ee=S.mode==='ecl'?S.ecl:null,pe=ee&&ee.body==='moon'?eBodyAt(ee,msAt(S.min)):null;
-    if(pe&&pe.alt>-1){var dm=sunDir(pe.alt,pe.az);G.eb.position.set(dm[0]*G.R,cy+dm[1]*G.R,dm[2]*G.R);G.eb.material.color.setHex(pe.w>=2?0xc98a6c:pe.w>=1?0xd8cfe3:0xeeeaf4);G.eb.visible=true}else G.eb.visible=false}
+    if(pe&&pe.alt>-1){var dm=sunDir(pe.alt,pe.az);G.eb.position.set(dm[0]*G.R,cy+dm[1]*G.R,dm[2]*G.R);G.eb.material.color.setHex(pe.w>=2?0xa8522f:pe.w>=1?0xcfc3ae:0xeee5d2);G.eb.visible=true}else G.eb.visible=false}
   dirty=true;
 }
 /* la mappa delle ombre segue la zona inquadrata: da vicino le ombre sono più nitide */
@@ -1332,11 +1529,11 @@ function loop(){
   requestAnimationFrame(loop);
   if(!G)return;
   if(G.ctl)G.ctl.update();
-  if(dirty){dirty=false;fitShadow();G.renderer.render(G.scene,G.camera)}
+  if(dirty&&mapShown()){dirty=false;fitShadow();sundial();G.renderer.render(G.scene,G.camera)}
 }
 
 /* ---------- Ultimo sole ---------- */
-var HEAT=[[168,162,216],[231,179,207],[251,210,160],[255,243,184]], heatTok=0, heatKey='', heatData=null;
+var HEAT=[[51,67,92],[168,90,58],[219,169,58],[247,238,203]], heatTok=0, heatKey='', heatData=null;
 function heatWindow(){return Math.min(300,(day.set-day.rise)/2)}
 function computeHeat(done){
   var tok=++heatTok,steps=[],m,win=heatWindow(),out=new Float32Array(HN*HN),j=0,sub=HCELL/CELL;
@@ -1404,37 +1601,43 @@ function pointText(a,az,c){
 }
 
 /* ---------- fascia oraria ---------- */
+function prep(id){
+  var cv=$(id),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return null;
+  var dpr=Math.min(window.devicePixelRatio||1,3),W2=Math.round(w*dpr),H2=Math.round(h*dpr);
+  if(cv.width!==W2||cv.height!==H2){cv.width=W2;cv.height=H2}
+  var g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);return {g:g,w:w,h:h};
+}
+var MONO='"DM Mono",ui-monospace,Menlo,monospace',SERIF='"Ibarra Real Nova",Georgia,serif',INK='#3a2c22',SOFT='#6a5a4b';
+function sunRow(g,w,y,h){
+  g.fillStyle='#d9ccb2';g.fillRect(0,y+h/2-0.5,w,1);
+  for(var x=0;x<w;x++){var v=ptLit[Math.min(287,Math.floor((x+0.5)/w*288))];if(v){g.fillStyle=v===2?'#dba93a':'#a3a9b0';g.fillRect(x,v===2?y:y+h/2-1,1.3,v===2?h:2)}}
+}
 function drawBand2(){
-  var cv=$('bandCv2'),w=cv.clientWidth,h=cv.clientHeight;if(!w||!day)return;
-  var dpr=Math.min(window.devicePixelRatio||1,3);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
-  var g=cv.getContext('2d');g.scale(dpr,dpr);
-  function rr(y,hh,r){g.beginPath();g.moveTo(r,y);g.arcTo(w,y,w,y+hh,r);g.arcTo(w,y+hh,0,y+hh,r);g.arcTo(0,y+hh,0,y,r);g.arcTo(0,y,w,y,r);g.closePath()}
-  var x,m;
-  g.save();rr(0,22,7);g.clip();
-  for(x=0;x<w;x++){m=Math.min(1440,Math.round((x+0.5)/w*1440));g.fillStyle=PHASE[phaseOf(day.alt[m])][1];g.fillRect(x,0,1.5,22)}
-  eStripes(g,w,18,4);
-  g.restore();
-  g.save();rr(26,8,4);g.clip();g.fillStyle='#ebe8f2';g.fillRect(0,26,w,8);
-  for(x=0;x<w;x++){var v=ptLit[Math.min(287,Math.floor((x+0.5)/w*288))];if(v){g.fillStyle=v===2?'#a9dcc6':'#c7c0e4';g.fillRect(x,26,1.5,8)}}
-  g.restore();
+  if(!day)return;var c=prep('bandCv2');if(!c)return;var g=c.g,w=c.w,x,m;
+  for(x=0;x<w;x++){m=Math.min(1440,Math.round((x+0.5)/w*1440));g.fillStyle=PHASE[phaseOf(day.alt[m])][1];g.fillRect(x,2,1.4,24)}
+  eStripes(g,w,20,6);
+  g.strokeStyle=INK;g.lineWidth=1;g.strokeRect(0.5,2.5,w-1,23);
+  sunRow(g,w,32,8);
 }
 function drawBand(){
-  drawBand2();
-  var cv=$('bandCv'),w=cv.clientWidth,h=cv.clientHeight;if(!w||!day)return;
-  var dpr=Math.min(window.devicePixelRatio||1,3);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
-  var g=cv.getContext('2d');g.scale(dpr,dpr);
-  function rr(y,hh,r){g.beginPath();g.moveTo(r,y);g.arcTo(w,y,w,y+hh,r);g.arcTo(w,y+hh,0,y+hh,r);g.arcTo(0,y+hh,0,y,r);g.arcTo(0,y,w,y,r);g.closePath()}
-  var x,m;
-  g.save();rr(0,36,9);g.clip();
-  for(x=0;x<w;x++){m=Math.min(1440,Math.round((x+0.5)/w*1440));g.fillStyle=PHASE[phaseOf(day.alt[m])][1];g.fillRect(x,0,1.5,36)}
-  eStripes(g,w,31,5);
-  g.restore();
-  g.save();rr(41,9,4.5);g.clip();g.fillStyle='#ebe8f2';g.fillRect(0,41,w,9);
-  if(clouds)for(x=0;x<w;x++){m=Math.min(1439,(x+0.5)/w*1440);g.fillStyle='rgba(143,138,168,'+(cloudAt(m)*0.95).toFixed(3)+')';g.fillRect(x,41,1,9)}
-  g.restore();
-  g.save();rr(55,9,4.5);g.clip();g.fillStyle='#ebe8f2';g.fillRect(0,55,w,9);
-  for(x=0;x<w;x++){var v=ptLit[Math.min(287,Math.floor((x+0.5)/w*288))];if(v){g.fillStyle=v===2?'#a9dcc6':'#c7c0e4';g.fillRect(x,55,1.5,9)}}
-  g.restore();
+  drawBand2();drawDome();
+  if(!day)return;var c=prep('bandCv');if(!c)return;var g=c.g,w=c.w,x,m,i,H=138,lo=-15,hi=Math.min(90,90-Math.abs(S.lat)+23.44)+4;
+  function Y(a){return H-(Math.max(lo,a)-lo)/(hi-lo)*(H-2)}
+  var y0=Y(0);
+  /* linee guida dell'altezza */
+  g.font='400 11px '+MONO;g.textAlign='left';g.textBaseline='bottom';
+  for(i=15;i<hi;i+=15){g.strokeStyle='#d3c6ab';g.lineWidth=1;g.setLineDash(i%30?[1,4]:[4,4]);g.beginPath();g.moveTo(0,Y(i));g.lineTo(w,Y(i));g.stroke();if(!(i%30)){g.fillStyle=SOFT;g.fillText(i+'°',0,Y(i)-1)}}
+  g.setLineDash([]);
+  /* tratteggio: ogni linea va dall'orizzonte al sole, nel colore della luce di quell'ora */
+  g.lineWidth=1.7;for(x=1.5;x<w;x+=3){m=Math.min(1440,Math.round(x/w*1440));g.strokeStyle=PHASE[phaseOf(day.alt[m])][1];g.beginPath();g.moveTo(x,y0);g.lineTo(x,Y(day.alt[m]));g.stroke()}
+  g.strokeStyle=INK;g.lineWidth=1.3;g.beginPath();for(x=0;x<=w;x+=1){var yy=Y(day.alt[Math.min(1440,Math.round(x/w*1440))]);if(x)g.lineTo(x,yy);else g.moveTo(x,yy)}g.stroke();
+  g.lineWidth=1;g.beginPath();g.moveTo(0,y0);g.lineTo(w,y0);g.stroke();
+  eStripes(g,w,y0-3,6);
+  function lab(t,y){g.font='italic 400 14px '+SERIF;g.fillStyle=SOFT;g.textAlign='left';g.textBaseline='alphabetic';g.fillText(t,0,y)}
+  lab(clouds?'nuvole previste':'nuvole: nessuna previsione',154);
+  g.fillStyle='#d9ccb2';g.fillRect(0,161,w,1);
+  if(clouds)for(x=0;x<w;x+=3){m=Math.min(1439,(x+0.5)/w*1440);var hh=cloudAt(m)*8;g.fillStyle='#66748a';g.fillRect(x,161.5-hh/2,1.8,hh)}
+  lab('sole diretto nel punto scelto',182);sunRow(g,w,187,8);
 }
 
 /* ---------- pannello ---------- */
@@ -1443,7 +1646,7 @@ function update(){
   var a=day.alt[S.min],az=day.az[S.min],c=cloudAt(S.min),ph=phaseOf(a),L=lux(a,c),frac=litFraction(a,az);
   $('clock').textContent=fmt(S.min);
   var chip=$('phase');chip.textContent=PHASE[ph][0];chip.className='chip '+ph;
-  $('sunread').textContent=a>=-0.833?'Sole a '+num(a,1)+'° di altezza · '+compass(az)+' '+Math.round(az)+'°':'Sole '+num(-a,1)+'° sotto l’orizzonte';
+  $('sunread').textContent=a>=-0.833?'Sole a '+num(a,1)+'° di altezza, '+compass(az)+' '+Math.round(az)+'°':'Sole '+num(-a,1)+'° sotto l’orizzonte';
   $('head').style.left=(S.min/1440*100)+'%';$('time').value=S.min;
   var lx=L>=100?Math.round(L/Math.pow(10,Math.floor(Math.log10(L))-1))*Math.pow(10,Math.floor(Math.log10(L))-1):Math.round(L);
   $('lux').textContent='≈ '+(L<1?'meno di 1':lx.toLocaleString('it-IT'))+' lux';
@@ -1470,18 +1673,22 @@ function update(){
   $('advice').textContent=adv;
   pointText(a,az,c);
   $('clock2').textContent=fmt(S.min);var c2=$('phase2');c2.textContent=PHASE[ph][0];c2.className='chip '+ph;$('head2').style.left=(S.min/1440*100)+'%';
-  $('pt2').textContent=!S.pt||!W||a<=0.2?'':'Punto scelto: '+(pointLit(a,az)?'al sole':'in ombra');
+  $('pt2').textContent='';
   if(S.mode==='ecl'&&S.ecl){var ee=S.ecl,pe=eBodyAt(ee,msAt(S.min)),nm=ee.body==='sun'?'Sole':'Luna';
     $('pt2').textContent=!pe?'Fuori dall’orario dell’eclissi':pe.alt<=0.2?'Eclissi in corso, ma '+nm.toLowerCase()+' sotto l’orizzonte':
       'Eclissi in corso · '+nm+(ee.body==='sun'?' alto ':' alta ')+num(pe.alt,1)+'° '+dir16(pe.az)+(S.pt&&W?(pointLit(pe.alt,pe.az)?' · visibile dal punto scelto':' · coperta dal punto scelto'):'')}
-  update3d(a,az,c,frac);
+  if(a>0)$('sunread').textContent+='\nombra di 1 m: '+(a<1?'oltre 50':num(1/Math.tan(a*RAD),2))+' m';
+  $('ptNowS').textContent=$('ptNow').textContent;$('ptDayS').textContent=$('ptDay').textContent;$('ptDotS').className=$('ptDot').className;
+  drawDome();if(tab()==='sole')drawYear();drawAir();
+  update3d(a,az,c,frac);rays(a,az);
 }
 var dateFmt=new Intl.DateTimeFormat('it-IT',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'});
+var dateRunF=new Intl.DateTimeFormat('it-IT',{timeZone:'UTC',day:'numeric',month:'short',year:'2-digit'});
 var dateShort=new Intl.DateTimeFormat('it-IT',{timeZone:'UTC',day:'numeric',month:'short'});
 function tbtn(label,text,min,color,wide){
-  var b=document.createElement('button');b.type='button';if(wide)b.className='wide';b.style.borderLeftColor=color;
+  var b=document.createElement('button');b.type='button';if(wide)b.className='wide';b.style.setProperty('--c',color);
   var s=document.createElement('span');s.textContent=label;var t=document.createElement('b');t.textContent=text;b.appendChild(s);b.appendChild(t);
-  if(min!=null)b.addEventListener('click',function(){stopPlay();setMin(Math.round(min/5)*5)});else b.disabled=true;
+  if(min!=null)b.addEventListener('click',function(){glide(Math.round(min/5)*5)});else b.disabled=true;
   return b;
 }
 function mid(a,b){return a==null||b==null?null:(a+b)/2}
@@ -1490,24 +1697,25 @@ function updateDay(){
   var s=dateFmt.format(new Date(day.base));$('dateLabel').textContent=s.charAt(0).toUpperCase()+s.slice(1);
   $('dayLen').textContent=day.rise!=null&&day.set!=null?'giorno di '+dur(day.set-day.rise):'';
   $('doy').max=daysIn(S.year)-1;$('doy').value=S.doy;
-  $('date2').textContent=dateShort.format(new Date(day.base));
+  $('date2').textContent=dateShort.format(new Date(day.base));$('dateRun').textContent=dateRunF.format(new Date(day.base));renderTrio();
   var box=$('times');box.textContent='';
-  box.appendChild(tbtn('Ora blu del mattino',rangeTxt(day.blueA,day.goldA),mid(day.blueA,day.goldA),'#9fb0ea'));
-  box.appendChild(tbtn('Ora blu della sera',rangeTxt(day.blueB,day.blueBend),mid(day.blueB,day.blueBend),'#9fb0ea'));
-  box.appendChild(tbtn('Alba',fmt(day.rise),day.rise,'#f2b98a'));
-  box.appendChild(tbtn('Tramonto',fmt(day.set),day.set,'#f2b98a'));
-  box.appendChild(tbtn('Ora dorata del mattino',rangeTxt(day.goldA,day.goldAend),mid(day.rise,day.goldAend),'#f8c79b'));
-  box.appendChild(tbtn('Ora dorata della sera',rangeTxt(day.goldB,day.blueB),mid(day.goldB,day.set),'#f8c79b'));
-  box.appendChild(tbtn('Sole più alto',fmt(day.noon)+' · '+num(day.max,1)+'°',day.noon,'#fbeec0',true));
-  box.appendChild(day.harshA!=null?tbtn('Luce dura (sole oltre 45°)',rangeTxt(day.harshA,day.harshB),mid(day.harshA,day.harshB),'#f2a59d',true):tbtn('Luce dura (sole oltre 45°)','mai in questa data',null,'#f2a59d',true));
+  box.appendChild(tbtn('Ora blu del mattino',rangeTxt(day.blueA,day.goldA),mid(day.blueA,day.goldA),'#8fa7b5'));
+  box.appendChild(tbtn('Ora blu della sera',rangeTxt(day.blueB,day.blueBend),mid(day.blueB,day.blueBend),'#8fa7b5'));
+  box.appendChild(tbtn('Alba',fmt(day.rise),day.rise,'#b9602f'));
+  box.appendChild(tbtn('Tramonto',fmt(day.set),day.set,'#b9602f'));
+  box.appendChild(tbtn('Ora dorata del mattino',rangeTxt(day.goldA,day.goldAend),mid(day.rise,day.goldAend),'#c9743a'));
+  box.appendChild(tbtn('Ora dorata della sera',rangeTxt(day.goldB,day.blueB),mid(day.goldB,day.set),'#c9743a'));
+  box.appendChild(tbtn('Sole più alto',fmt(day.noon)+' · '+num(day.max,1)+'°',day.noon,'#e6d8ac',true));
+  box.appendChild(day.harshA!=null?tbtn('Luce dura (sole oltre 45°)',rangeTxt(day.harshA,day.harshB),mid(day.harshA,day.harshB),'#dba93a',true):tbtn('Luce dura (sole oltre 45°)','mai in questa data',null,'#dba93a',true));
   var mt=$('meteo'),d=dayWeather();mt.textContent='';
   $('wxNote').textContent=d?'':(WX?'Le previsioni coprono solo da ieri ai prossimi 16 giorni. Per questa data la luce è stimata a cielo sereno.':'Previsioni non disponibili adesso: la luce è stimata a cielo sereno.');
   mt.hidden=!d;
   if(d)for(var h=6;h<=20;h+=2){
     var c=clouds[h],e=document.createElement('div'),up=day.alt[h*60]>0;
-    e.innerHTML='<span>'+(h<10?'0':'')+h+':00</span><svg viewBox="0 0 26 22" aria-hidden="true"><circle cx="10" cy="9" r="5.5" fill="'+(up?'#f8c79b':'#b9b6d6')+'" opacity="'+(1-Math.max(0,c-0.5)*1.6).toFixed(2)+'"/><path d="M8 18a4 4 0 0 1 .6-7.9A5.5 5.5 0 0 1 19 9.6 4.2 4.2 0 0 1 19.6 18z" fill="#8f8aa8" opacity="'+Math.min(1,c*1.25).toFixed(2)+'"/></svg><b>'+Math.round(c*100)+'%</b>';
+    e.innerHTML='<span>'+h+'</span><svg viewBox="0 0 32 28" aria-hidden="true"><circle cx="13" cy="11" r="6.5" fill="'+(up?'#dba93a':'#26344b')+'" stroke="#3a2c22" stroke-width=".9"/>'+(c>0.08?'<path d="M9 24a5 5 0 0 1 .7-9.900A7 7 0 0 1 23 13.500 5.200 5.200 0 0 1 24 24z" fill="#f1eadb" stroke="#3a2c22" stroke-width=".9"/>'+[15.5,17.5,19.5,21.5].slice(0,Math.round(c*4)).map(function(y,i){return '<path d="M'+(i%2?9:11)+' '+y+'h'+(i%2?14:11)+'" stroke="#66748a" stroke-width="1.100"/>'}).join(''):'')+'</svg><b>'+Math.round(c*100)+'%</b>';
     e.title=wmo(d.w[h]);mt.appendChild(e);
   }
+  renderGenres();
 }
 function setMin(m){S.min=Math.max(0,Math.min(1435,m));update()}
 var heatTimer=0;
@@ -1533,6 +1741,7 @@ function updateInfo(){
   if(!W.near)w.push('Rilievi non caricati: il terreno è piatto e l’ombra delle colline non è calcolata.');
   else if(W.demMiss)w.push('Alcune tessere dei rilievi non sono arrivate: l’orizzonte lontano può essere incompleto.');
   if(!W.osmOk&&!W.osmPending)w.push('Palazzi e strade non caricati.');
+  if(W.lost)w.push('Una parte dei palazzi non è arrivata: con «Ricarica i dati della zona» riprovi.');
   if(W.part)w.push('I server erano occupati: palazzi e strade caricati solo nella parte centrale, circa '+Math.round(2*HALF*W.part/10)*10+' m di lato. Con «Ricarica i dati della zona» riprovi tutta la zona.');
   $('warn').textContent=w.join(' ');$('warnBox').hidden=!w.length;
 }
@@ -1555,16 +1764,20 @@ function snapPoint(p){
 }
 function pointHorizon(){W.ptHor=W.near?new Float32Array(AZN):null;if(W.near&&S.pt)horizonFrom(S.pt.x,S.pt.y+1,S.pt.z,W.ptHor,0)}
 function osmChip(state){
-  var e=$('osmChip');e.hidden=!state;
+  var e=$('osmChip'),nb=$('netBar');e.hidden=!state;nb.hidden=state!=='fail';
+  if(state==='fail'){var off=offline();$('netTxt').textContent=off?'Nessun dato ricevuto: né palazzi, né rilievi, né meteo. Se hai aperto il file da un’anteprima, aprilo nel browser; altrimenti controlla la connessione.':'I palazzi non sono arrivati: per ora le ombre considerano solo i rilievi.'}
   if(state==='wait'){e.textContent='Carico palazzi e strade…';e.disabled=true}
   else if(state==='fail'){e.textContent='Palazzi non caricati · tocca per riprovare';e.disabled=false}
 }
 function osmFailed(){W.osmPending=false;W.osmOk=false;osmChip('fail');updateInfo()}
+/* nessun servizio raggiungibile: di solito il file è aperto in un'anteprima che blocca la rete */
+function offline(){return !!(W&&!W.near&&!WX&&!W.osmOk&&!W.osmPending)}
+window.addEventListener('online',function(){if(W&&!W.osmOk&&!W.osmPending){if(W.near)retryOSM();else loadPlace(S.lat,S.lon,S.name)}});
 function loadPlace(lat,lon,name,force){
   var tok=++loadTok;heatTok++;
-  if(S.ecl&&!EC.want)EC.want=S.ecl.id;S.ecl=null;EC.heat=null;EC.heatKey='';updateEclArc();$('eclSheet').hidden=true;
+  if(S.ecl&&!EC.want)EC.want=S.ecl.id;S.ecl=null;EC.heat=null;EC.heatKey='';updateEclArc();
   S.lat=lat;S.lon=lon;S.name=name||coordName(lat,lon);S.pt=null;S.ptAuto=true;S.defUser=null;
-  $('placeName').textContent=S.name;$('sheet').hidden=true;
+  $('placeName').textContent=S.name;$('placeCoord').textContent=S.name===coordName(lat,lon)?'punto scelto a mano':coordName(lat,lon).replace(' · ','  ');$('sheet').hidden=true;
   try{localStorage.setItem('appsole.place',JSON.stringify({lat:lat,lon:lon,name:S.name}))}catch(e){}
   try{history.replaceState(null,'','#'+lat.toFixed(5)+','+lon.toFixed(5))}catch(e){}
   ['ldDem','ldWx'].forEach(function(i){$(i).textContent='…';$(i).className=''});
@@ -1608,7 +1821,7 @@ function buildWorld(dem,wx){
   setTimeout(computeEclipses,60);
 }
 function addOSM(osm){
-  W.osmOk=true;W.osmPending=false;W.part=osm.part||0;W.roads=osm.r;W.areas=osm.a;osmChip('');
+  W.osmOk=true;W.osmPending=false;W.part=osm.part||0;W.lost=osm.lost||0;W.roads=osm.r;W.areas=osm.a;osmChip('');if(W.lost||W.part){$('netBar').hidden=false;$('netTxt').textContent='È arrivata solo una parte dei palazzi: altrove le ombre sono incomplete.'}
   prepBuildings(osm);buildDSM();buildBuildingMesh();
   S.pt=S.ptAuto||!S.pt?autoPoint():snapPoint(S.pt);pointHorizon();
   heatKey='';heatData=null;
@@ -1649,26 +1862,29 @@ function playUI(on){
   ['play','play2'].forEach(function(id){$(id).setAttribute('aria-pressed',on)});
   ['playIco','playIco2'].forEach(function(id){$(id).setAttribute('d',on?'M3 2h3v10H3zM8 2h3v10H8z':'M3 1.5v11l9-5.5z')});
 }
-function stopPlay(){if(!playing)return;clearInterval(playing);playing=0;playUI(false)}
+function stopPlay(){glideTok++;if(!playing)return;clearInterval(playing);playing=0;playUI(false)}
 function togglePlay(){if(playing){stopPlay();return}playUI(true);playing=setInterval(function(){setMin(S.min>=1435?0:S.min+5)},60)}
 $('play').addEventListener('click',togglePlay);$('play2').addEventListener('click',togglePlay);
-function dockSize(){if(document.body.classList.contains('full'))document.documentElement.style.setProperty('--dock',$('dock').offsetHeight+'px')}
+function dockSize(){if($('dock').offsetHeight)document.documentElement.style.setProperty('--dock',$('dock').offsetHeight+'px');viewShift()}
+/* il plastico resta centrato nella parte libera sopra il pannello */
+function viewShift(){if(!G)return;var w=stage.clientWidth,h=stage.clientHeight,d=$('dock').offsetHeight;if(!w||!h)return;if(d&&!wide())G.camera.setViewOffset(w,h,0,Math.round((d-50)/2),w,h);else G.camera.clearViewOffset();dirty=true}
 function setFull(on){
-  document.body.classList.toggle('full',on);$('dock').hidden=!on;
+  document.body.classList.toggle('full',on);dirty=true;
   var b=$('fsBtn');b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Esci dal tutto schermo':'Mappa a tutto schermo');
   $('fsIco').setAttribute('d',on?'M6 2v4H2M10 2v4h4M14 10h-4v4M2 10h4v4':'M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4');
-  dockSize();drawBand();
+  dockSize();redraw();
 }
 $('fsBtn').addEventListener('click',function(){setFull(!document.body.classList.contains('full'))});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.body.classList.contains('full'))setFull(false)});
 $('prev2').addEventListener('click',function(){setDoy(S.doy-1,true)});
 $('next2').addEventListener('click',function(){setDoy(S.doy+1,true)});
 $('osmChip').addEventListener('click',retryOSM);
+$('netGo').addEventListener('click',function(){if(offline())loadPlace(S.lat,S.lon,S.name,true);else retryOSM()});
 $('defH').addEventListener('input',function(){$('defOut').textContent=this.value+' m'});
 $('defH').addEventListener('change',function(){S.defUser=S.defH=+this.value;if(W)rebuildHeights()});
 $('recenter').addEventListener('click',function(){if(!S.pt)return;var ll=xz2ll(S.pt.x,S.pt.z);loadPlace(ll[0],ll[1])});
 $('retry').addEventListener('click',function(){loadPlace(S.lat,S.lon,S.name,true)});
-window.addEventListener('resize',function(){dockSize();drawBand()});
+window.addEventListener('resize',function(){dockSize();redraw()});
 
 /* scelta del luogo */
 function parseCoords(q){
@@ -1677,7 +1893,7 @@ function parseCoords(q){
   return Math.abs(la)<=85&&Math.abs(lo)<=180?[la,lo]:null;
 }
 var sheetHelp=$('sheetMsg').textContent;
-$('placeBtn').addEventListener('click',function(){$('eclSheet').hidden=true;$('sheet').hidden=false;$('sheetMsg').textContent=sheetHelp;$('results').textContent='';$('q').focus()});
+$('placeBtn').addEventListener('click',function(){$('sheet').hidden=false;$('sheetMsg').textContent=sheetHelp;$('results').textContent='';if(!matchMedia('(pointer:coarse)').matches)$('q').focus()});
 $('sheetClose').addEventListener('click',function(){$('sheet').hidden=true});
 $('sheet').addEventListener('submit',function(e){
   e.preventDefault();
@@ -1708,9 +1924,7 @@ window.addEventListener('hashchange',function(){var c=fromHash();if(c&&(Math.abs
 
 /* ---------- eclissi ---------- */
 var EC={list:null,key:'',heat:null,heatKey:'',want:null,wantGo:false,stok:0,vt:{},view:'list',res:null};
-var EPAL=[[199,192,228],[244,206,170],[150,212,184]];
-var ICO_SUN='<svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="#f2b98a" stroke-width="2" stroke-linecap="round"><path d="M16 2.5v3M16 26.5v3M2.5 16h3M26.5 16h3M6.5 6.5l2.1 2.1M23.4 23.4l2.1 2.1M6.5 25.5l2.1-2.1M23.4 8.6l2.1-2.1"/></g><circle cx="16" cy="16" r="8" fill="#f8c79b"/><circle cx="19.4" cy="13.8" r="7.3" fill="#3b3654"/></svg>';
-var ICO_MOON='<svg viewBox="0 0 32 32" aria-hidden="true"><clipPath id="ecm"><circle cx="16" cy="16" r="11"/></clipPath><circle cx="16" cy="16" r="11" fill="#ece8f3"/><circle cx="6" cy="20" r="14" fill="#c98a6c" opacity=".88" clip-path="url(#ecm)"/><circle cx="16" cy="16" r="11" fill="none" stroke="#b9b2cc"/></svg>';
+var EPAL=[[102,116,138],[219,169,58],[111,147,116]];
 var KIND={total:'totale',annular:'anulare',partial:'parziale',penumbral:'penombrale',hybrid:'ibrida'};
 var C16=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'];
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -1839,10 +2053,10 @@ function computeEclipses(){
     else if(S.mode==='ecl')setMode('now');
   }
   renderEclPanel();renderEclChip();drawBand();
-  if(!$('eclSheet').hidden)renderEclSheet();
+  renderEclSheet();
 }
 function eCard(e){
-  return '<button type="button" class="ecard'+(daysTo(e)<=45?' soon':'')+'" data-eid="'+e.id+'">'+(isSun(e)?ICO_SUN:ICO_MOON)+'<span><b>'+eName(e)+'</b><small>'+esc(eDateTxt(e))+' · '+untilTxt(e)+'</small><small>'+esc(eSummary(e))+'</small>'+tagsHtml(e)+'</span></button>';
+  return '<button type="button" class="ecard'+(daysTo(e)<=45?' soon':'')+'" data-eid="'+e.id+'">'+eIcon(e)+'<span><b>'+eName(e)+'</b><small>'+esc(eDateTxt(e))+', '+untilTxt(e)+'</small><small>'+esc(eSummary(e)).replace(' · ',', ')+'</small>'+tagsHtml(e)+'</span></button>';
 }
 function renderEclPanel(){
   var box=$('eclCards'),L=upcoming();
@@ -1855,42 +2069,57 @@ function renderEclPanel(){
 function renderEclChip(){
   var c=$('eclChip'),n=upcoming().filter(function(e){return eGood(e)||daysTo(e)<=7})[0];
   if(!n||daysTo(n)>60){c.hidden=true;return}
-  c.hidden=false;c.className='glass eclchip'+(daysTo(n)<=7?' soon':'');c.setAttribute('data-eid',n.id);
-  c.innerHTML=(isSun(n)?ICO_SUN:ICO_MOON)+'<span>'+(isSun(n)?'Eclissi di Sole ':'Eclissi di Luna ')+untilTxt(n)+'</span>';
+  c.hidden=false;c.className='slip eclchip';c.setAttribute('data-eid',n.id);
+  c.innerHTML=eIcon(n)+'<span>'+(isSun(n)?'Eclissi di Sole ':'Eclissi di Luna ')+untilTxt(n)+'</span>';
   dockSize();
 }
 function findEcl(id){return (EC.list||[]).filter(function(e){return e.id===id})[0]||null}
-function openEcl(e){$('sheet').hidden=true;$('eclSheet').hidden=false;EC.view=e?e.id:'list';renderEclSheet();$('eclSheet').scrollTop=0}
+function openEcl(e){setTab('ecl');EC.view=e?e.id:'list';renderEclSheet();$('eclSheet').scrollTop=0}
 function renderEclSheet(){
   var body=$('eclBody'),e=EC.view!=='list'?findEcl(EC.view):null,L=upcoming(),h;
   if(!e){
     $('eclTitle').textContent='Eclissi visibili da qui';
     if(!EC.list)h='<p>Calcolo le prossime eclissi…</p>';
     else if(!L.length)h='<p>Nessuna eclissi visibile da '+esc(S.name)+' nei prossimi 10 anni.</p>';
-    else h='<p>'+esc(S.name)+' · prossimi 10 anni. Tocca un’eclissi per orari, mappa di visibilità e posti migliori.</p><ul>'+L.map(function(x){return '<li>'+eCard(x)+'</li>'}).join('')+'</ul>';
+    else{
+      var f=L.filter(eGood)[0]||L[0],yr='';
+      h='<p class="lead" style="margin-top:8px">Da '+esc(S.name)+', nei prossimi 10 anni.</p>'+
+        '<button type="button" class="ehero" data-eid="'+f.id+'">'+eIcon(f,true)+'<b>'+eName(f)+'</b><small>'+esc(eDateTxt(f))+'<br>'+esc(eSummary(f)).replace(' · ','<br>')+'</small>'+tagsHtml(f)+'</button>'+
+        '<div class="count" data-count="'+f.id+'">'+countHtml(f)+'</div><h3 class="h">Tutte, anno per anno</h3><ul class="eline">'+
+        L.map(function(x){var y=lp(x.visBegin).year,o=y!==yr?'<li class="yr">'+y+'</li>':'';yr=y;return o+'<li>'+eCard(x)+'</li>'}).join('')+'</ul>'+
+        '<p class="cap">Ogni disco mostra quanto sarà coperto il Sole, o quanto sarà in ombra la Luna, nel momento migliore visto da qui.</p>';
+    }
     body.innerHTML=h;return;
   }
-  $('eclTitle').textContent=isSun(e)?'Eclissi di Sole':'Eclissi di Luna';
-  var hz=eHorizonTxt(e),pt=ePointTxt(e),wx=eWeatherTxt(e),gl=eGlobalTxt(e),B=isSun(e);
-  h='<button type="button" class="back" data-act="list">‹ Tutte le eclissi</button>'+
-    '<div class="ehead">'+(B?ICO_SUN:ICO_MOON)+'<div><strong>'+eName(e)+'</strong><small>'+esc(eDateTxt(e))+' · '+untilTxt(e)+'</small></div></div>'+
-    '<p class="txt">'+esc(eSummary(e))+'.'+(gl?' '+gl:'')+'</p><div>'+tagsHtml(e)+'</div>'+
+  $('eclTitle').textContent=eName(e);
+  var hz=eHorizonTxt(e),pt=ePointTxt(e),wx=eWeatherTxt(e),gl=eGlobalTxt(e),B=isSun(e),sp=eSpan(e);
+  if(FIG.id!==e.id){FIG.id=e.id;FIG.t=e.max.t}
+  h='<button type="button" class="back" data-act="list" style="margin-top:2px">‹ Tutte le eclissi</button>'+
+    '<p class="lead" style="margin-top:0">'+esc(eDateTxt(e))+'.</p><p class="txt">'+esc(eSummary(e)).replace(' · ',', ')+'.'+(gl?' '+gl:'')+'</p><div style="margin-top:0">'+tagsHtml(e)+'</div>'+
+    '<div class="count" data-count="'+e.id+'">'+countHtml(e)+'</div>'+
+    '<canvas class="efig" id="eFig" role="img" aria-label="'+(B?'Posizione della Luna davanti al Sole':'Passaggio della Luna nell’ombra della Terra')+'"></canvas>'+
+    '<div class="eread"><b id="eT"></b><span id="eI"></span></div>'+
+    '<input class="escrub" id="eScrub" type="range" min="0" max="1000" value="'+Math.round((FIG.t-sp[0])/(sp[1]-sp[0])*1000)+'" aria-label="Istante dell’eclissi">'+
+    '<p class="cap" style="margin-top:0"><b>Fig. 5.</b> '+(B?'La Luna davanti al Sole come si vede da '+esc(S.name)+', con lo zenit in alto. La linea punteggiata è la strada della Luna.':'La Luna attraversa la penombra e l’ombra della Terra, con il nord in alto. La linea è la sua orbita durante l’eclissi.')+' Scorri per seguirla.</p>'+
+    '<canvas class="erow" id="eRow" role="img" aria-label="Cinque momenti dell’eclissi"></canvas>'+
     '<div class="ebtns"><button type="button" class="pri" data-act="map">Vedi sulla mappa 3D</button></div>'+
-    '<h3 class="sec">Orari a '+esc(S.name)+'</h3><ul class="etl">'+eRows(e).map(function(x){return rowHtml(e,x)}).join('')+'</ul>'+
+    '<h3 class="h">Orari a '+esc(S.name)+'</h3><ul class="etl">'+eRows(e).map(function(x){return rowHtml(e,x)}).join('')+'</ul>'+
     (hz?'<p class="txt">'+esc(hz)+'</p>':'')+(pt?'<p class="txt">'+esc(pt)+'</p>':'')+(wx?'<p class="txt">'+esc(wx)+'</p>':'')+
-    (B?'<p class="esafe">Non guardare mai il Sole senza occhiali per eclissi certificati ISO 12312-2: nemmeno al tramonto, nemmeno con il Sole quasi tutto coperto. Gli occhiali da sole non bastano.</p>':'<p>L’eclissi di Luna si guarda a occhio nudo, senza nessun filtro.</p>')+
-    '<h3 class="sec">Dove guardarla</h3>'+
-    '<p>Cerco nei dintorni i punti da cui '+(B?'il Sole':'la Luna')+' resta sopra i rilievi durante l’eclissi'+(e.sets||e.rises||e.maxAlt<12?', e quelli con il mare all’orizzonte quando è bassa':'')+'. I palazzi si controllano poi nella mappa 3D del punto.</p>'+
-    '<div class="ebtns"><button type="button" class="pri" data-act="near-map">Cerca intorno alla mappa</button><button type="button" data-act="near-me">Cerca vicino a me</button>'+
+    (B?'<p class="esafe">Non guardare mai il Sole senza occhiali per eclissi certificati ISO 12312-2: nemmeno al tramonto, nemmeno con il Sole quasi tutto coperto. Gli occhiali da sole non bastano.</p>':'<p class="txt">L’eclissi di Luna si guarda a occhio nudo, senza nessun filtro.</p>')+
+    '<h3 class="h">Dove si vede nel mondo</h3><canvas class="globe" id="eGlobe" role="img" aria-label="Globo con la zona di visibilità dell’eclissi"></canvas>'+
+    '<p class="cap"><b>Fig. 6.</b> '+(B?'Il globo è centrato sul punto scelto. Le curve indicano la copertura massima del Sole'+(e.global!=='partial'?'; la linea arancione è il percorso dell’eclissi centrale':'')+'.':'Il globo è centrato sul punto scelto. Oltre la linea dorata, verso la zona chiara, la Luna resta sopra l’orizzonte per tutta la fase in ombra; tra la linea dorata e quella azzurra se ne vede una parte.')+'</p>'+
+    '<h3 class="h">Dove guardarla</h3>'+
+    '<p class="txt">Cerco nei dintorni i punti da cui '+(B?'il Sole':'la Luna')+' resta sopra i rilievi durante l’eclissi'+(e.sets||e.rises||e.maxAlt<12?', e quelli con il mare all’orizzonte quando è bassa':'')+'. I palazzi si controllano poi nella mappa 3D del punto.</p>'+
+    '<div class="ebtns"><button type="button" class="pri" data-act="near-map">Cerca intorno alla mappa</button><button type="button" class="mini" data-act="near-me">Cerca vicino a me</button>'+
     '<select id="eRad" aria-label="Raggio della ricerca"><option value="10">entro 10 km</option><option value="25" selected>entro 25 km</option></select></div>'+
-    '<div id="eRes" style="display:flex;flex-direction:column;gap:8px"></div>'+
-    '<h3 class="sec">Ricordamelo</h3>'+
-    '<p>Mette l’eclissi nel calendario con tre avvisi: una settimana prima, il giorno prima e due ore prima.</p>'+
-    '<div class="ebtns"><button type="button" data-act="ics">Calendario del telefono</button><a href="'+esc(gcalUrl(e))+'" target="_blank" rel="noopener">Google Calendar</a></div>'+
-    '<p>Con Google Calendar valgono i promemoria che hai impostato lì.</p>';
+    '<div id="eRes"></div>'+
+    '<h3 class="h">Ricordamelo</h3>'+
+    '<p class="txt">Mette l’eclissi nel calendario con tre avvisi: una settimana prima, il giorno prima e due ore prima.</p>'+
+    '<div class="ebtns"><button type="button" class="mini" data-act="ics">Calendario del telefono</button><a class="mini" href="'+esc(gcalUrl(e))+'" target="_blank" rel="noopener">Google Calendar</a></div>'+
+    '<p class="note">Con Google Calendar valgono i promemoria che hai impostato lì.</p>';
   body.innerHTML=h;
   if(EC.res&&EC.res.id===e.id&&EC.res.rad)$('eRad').value=EC.res.rad;
-  renderSpots();
+  renderSpots();drawEclCanvases();
 }
 function goEclipse(e){
   S.ecl=e;var o=lp(e.max.t);S.year=o.year;S.doy=doyOf(o.month,o.day);S.min=Math.min(1435,Math.round((o.hour*60+o.minute)/5)*5);
@@ -1941,8 +2170,8 @@ function eStripes(g,w,y,h){
   function X(t){return Math.max(0,Math.min(w,(t-d0)/(d1-d0)*w))}
   EC.list.forEach(function(e){
     if(e.end<d0||e.begin>d1)return;
-    g.fillStyle='rgba(59,54,84,.3)';g.fillRect(X(e.begin),y,Math.max(2,X(e.end)-X(e.begin)),h);
-    g.fillStyle=S.ecl&&S.ecl.id===e.id?'#3b3654':'rgba(59,54,84,.75)';g.fillRect(X(e.visBegin),y,Math.max(2,X(e.visEnd)-X(e.visBegin)),h);
+    g.fillStyle='rgba(58,44,34,.3)';g.fillRect(X(e.begin),y,Math.max(2,X(e.end)-X(e.begin)),h);
+    g.fillStyle=S.ecl&&S.ecl.id===e.id?'#3a2c22':'rgba(58,44,34,.75)';g.fillRect(X(e.visBegin),y,Math.max(2,X(e.visEnd)-X(e.visBegin)),h);
   });
 }
 
@@ -2101,7 +2330,7 @@ function spotHtml(s,i,e){
   var acc=!s.ri?'Strade non verificate: controlla come arrivarci.':s.ri.road!=null?'Strada o sentiero a circa '+Math.max(10,Math.round(s.ri.road/10)*10)+' m.':'Nessuna strada vicina nei dati: controlla come arrivarci.';
   var dest=x.lat.toFixed(5)+','+x.lon.toFixed(5);
   return '<li class="espot"><i>'+(i+1)+'</i><div><b>'+esc(s.cat.t)+'</b><p>'+esc(cap(spotName(s)))+' · '+where+' · '+Math.round(x.el)+' m s.l.m.</p><p>'+see+'. '+acc+'</p>'+
-    '<div class="ebtns"><button type="button" data-act="spot3d" data-i="'+i+'">Apri nella mappa 3D</button><a href="https://www.google.com/maps/dir/?api=1&amp;destination='+dest+'" target="_blank" rel="noopener">Indicazioni</a></div></div></li>';
+    '<div class="ebtns"><button type="button" class="mini" data-act="spot3d" data-i="'+i+'">Apri nella mappa 3D</button><a class="mini" href="https://www.google.com/maps/dir/?api=1&amp;destination='+dest+'" target="_blank" rel="noopener">Indicazioni</a></div></div></li>';
 }
 function renderSpots(){
   var box=$('eRes'),r=EC.res,e=EC.view!=='list'?findEcl(EC.view):null;if(!box)return;
@@ -2114,7 +2343,7 @@ function renderSpots(){
   else if(r.state==='none')h='<p>Da quella zona l’eclissi non si vede: '+(B?'il Sole':'la Luna')+' resta sotto l’orizzonte per tutta la durata.</p>';
   else{
     h='<div class="emap"><canvas id="eMap" role="img" aria-label="Mappa dei dintorni con la visibilità dell’eclissi"></canvas></div>'+
-      '<div class="ekey"><span><i style="background:#96d4b8"></i>si vede tutta</span><span><i style="background:#f4ceaa"></i>in parte</span><span><i style="background:#c7c0e4"></i>coperta dai rilievi</span><span><i style="background:#cbe6ec"></i>mare</span><span>▲ direzione '+(B?'del Sole':'della Luna')+'</span></div>';
+      '<div class="ekey"><span><i style="background:#6f9374"></i>si vede tutta</span><span><i style="background:#dba93a"></i>in parte</span><span><i style="background:#66748a"></i>coperta dai rilievi</span><span><i style="background:#b2c8ce"></i>mare</span><span>▲ direzione '+(B?'del Sole':'della Luna')+'</span></div>';
     if(r.state==='pick')h+='<p>Controllo strade e nomi dei luoghi…</p>';
     else if(!r.spots.length)h+='<p>Entro '+r.rad+' km nessun punto vede l’eclissi sopra i rilievi.</p>';
     else h+='<ul class="espots">'+r.spots.map(function(s,i){return spotHtml(s,i,e)}).join('')+'</ul><p>Calcolo sui rilievi con dati a circa 100 m: palazzi e alberi non sono compresi. Prima di andare apri il punto nella mappa 3D, che li considera.</p>';
@@ -2130,25 +2359,25 @@ function drawEMap(){
   function P(n,e){return [(e+rad)/(2*rad)*w,(rad-n)/(2*rad)*w]}
   for(j=0;j<M;j++)for(i=0;i<M;i++){
     var n=rad-(j+0.5)*2*rad/M,ea=-rad+(i+0.5)*2*rad/M,h=demR(R,o.lat+n*k,o.lon+ea*k/cl);
-    g.fillStyle=h!==h?'#e6e2ee':h<=0.5?'#cbe6ec':css(mix([243,238,229],[190,208,184],smooth(0,1200,h)));g.fillRect(i*cell,j*cell,cell+0.6,cell+0.6);
+    g.fillStyle=h!==h?'#d9ccb2':h<=0.5?'#b2c8ce':css(mix([236,227,208],[165,176,151],smooth(0,1200,h)));g.fillRect(i*cell,j*cell,cell+0.6,cell+0.6);
   }
   var s=o.sp/(2*rad)*w;
   o.c.forEach(function(c){var p=P(c.n,c.e),t=c.v*2,jj=Math.min(1,Math.floor(t)),cc=mix(EPAL[jj],EPAL[jj+1],t-jj);g.fillStyle='rgba('+(cc[0]|0)+','+(cc[1]|0)+','+(cc[2]|0)+',0.72)';g.fillRect(p[0]-s/2,p[1]-s/2,s+0.4,s+0.4)});
   var c0=P(0,0),rr=o.r/(2*rad)*w;
-  g.strokeStyle='rgba(59,54,84,.4)';g.lineWidth=1;g.setLineDash([4,4]);g.beginPath();g.arc(c0[0],c0[1],rr,0,Math.PI*2);g.stroke();g.setLineDash([]);
+  g.strokeStyle='rgba(58,44,34,.4)';g.lineWidth=1;g.setLineDash([4,4]);g.beginPath();g.arc(c0[0],c0[1],rr,0,Math.PI*2);g.stroke();g.setLineDash([]);
   /* spicchio delle direzioni del Sole o della Luna durante l'eclissi */
   var az=o.smp.map(function(q){return altAz(o.lat,o.lon,q.ra,q.dec,q.gst)[1]}),a0=az[0],a1=az[az.length-1],sw=((a1-a0+540)%360)-180;
-  g.fillStyle='rgba(59,54,84,.12)';g.beginPath();g.moveTo(c0[0],c0[1]);
+  g.fillStyle='rgba(58,44,34,.12)';g.beginPath();g.moveTo(c0[0],c0[1]);
   for(i=0;i<=24;i++){var a=(a0+sw*i/24)*RAD;g.lineTo(c0[0]+Math.sin(a)*w*0.7,c0[1]-Math.cos(a)*w*0.7)}g.closePath();g.fill();
   var am=altAz(o.lat,o.lon,o.e.max.ra,o.e.max.dec,ECL.sidereal(o.e.max.t))[1]*RAD,tip=[c0[0]+Math.sin(am)*rr*0.92,c0[1]-Math.cos(am)*rr*0.92];
-  g.strokeStyle='#3b3654';g.lineWidth=1.6;g.beginPath();g.moveTo(c0[0],c0[1]);g.lineTo(tip[0],tip[1]);g.stroke();
-  g.fillStyle='#3b3654';g.beginPath();g.moveTo(tip[0]+Math.sin(am)*9,tip[1]-Math.cos(am)*9);g.lineTo(tip[0]+Math.cos(am)*5,tip[1]+Math.sin(am)*5);g.lineTo(tip[0]-Math.cos(am)*5,tip[1]-Math.sin(am)*5);g.fill();
-  g.fillStyle='#fff';g.strokeStyle='#3b3654';g.lineWidth=2;g.beginPath();g.arc(c0[0],c0[1],5,0,Math.PI*2);g.fill();g.stroke();
-  (r.spots||[]).forEach(function(sp,idx){var p=P(sp.x.n,sp.x.e);g.fillStyle='#3b3654';g.beginPath();g.arc(p[0],p[1],10,0,Math.PI*2);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke();
-    g.fillStyle='#fff';g.font='600 11px Onest, system-ui, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(idx+1),p[0],p[1]+0.5)});
-  g.fillStyle='#3b3654';g.font='600 12px Onest, system-ui, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('N',16,14);
+  g.strokeStyle='#3a2c22';g.lineWidth=1.6;g.beginPath();g.moveTo(c0[0],c0[1]);g.lineTo(tip[0],tip[1]);g.stroke();
+  g.fillStyle='#3a2c22';g.beginPath();g.moveTo(tip[0]+Math.sin(am)*9,tip[1]-Math.cos(am)*9);g.lineTo(tip[0]+Math.cos(am)*5,tip[1]+Math.sin(am)*5);g.lineTo(tip[0]-Math.cos(am)*5,tip[1]-Math.sin(am)*5);g.fill();
+  g.fillStyle='#fff';g.strokeStyle='#3a2c22';g.lineWidth=2;g.beginPath();g.arc(c0[0],c0[1],5,0,Math.PI*2);g.fill();g.stroke();
+  (r.spots||[]).forEach(function(sp,idx){var p=P(sp.x.n,sp.x.e);g.fillStyle='#3a2c22';g.beginPath();g.arc(p[0],p[1],10,0,Math.PI*2);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke();
+    g.fillStyle='#fff';g.font='600 11px "Instrument Sans", system-ui, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(idx+1),p[0],p[1]+0.5)});
+  g.fillStyle='#3a2c22';g.font='600 12px "Instrument Sans", system-ui, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('N',16,14);
   g.beginPath();g.moveTo(16,22);g.lineTo(12,30);g.lineTo(20,30);g.fill();
-  var km=o.r>=20000?5:2,px=km*1000/(2*rad)*w;g.fillRect(12,w-16,px,3);g.textAlign='left';g.font='500 11px Onest, system-ui, sans-serif';g.fillText(km+' km',16+px,w-14);
+  var km=o.r>=20000?5:2,px=km*1000/(2*rad)*w;g.fillRect(12,w-16,px,3);g.textAlign='left';g.font='500 11px "Instrument Sans", system-ui, sans-serif';g.fillText(km+' km',16+px,w-14);
 }
 
 /* promemoria: file .ics con tre avvisi, oppure Google Calendar */
@@ -2187,23 +2416,426 @@ $('eclBody').addEventListener('click',function(ev){
   if(eid&&!act){EC.view=eid;renderEclSheet();$('eclSheet').scrollTop=0;return}
   if(act==='list'){EC.view='list';renderEclSheet();return}
   if(!e)return;
-  if(act==='map'){$('eclSheet').hidden=true;goEclipse(e)}
+  if(act==='map'){setTab('map');goEclipse(e)}
   else if(act==='near-map')startSearch(e,false);
   else if(act==='near-me')startSearch(e,true);
   else if(act==='ics')saveIcs(e);
-  else if(act==='spot3d'){var s=EC.res&&EC.res.spots[+b.getAttribute('data-i')];if(!s)return;EC.want=e.id;EC.wantGo=true;$('eclSheet').hidden=true;loadPlace(s.x.lat,s.x.lon,cap(spotName(s)))}
+  else if(act==='spot3d'){var s=EC.res&&EC.res.spots[+b.getAttribute('data-i')];if(!s)return;EC.want=e.id;EC.wantGo=true;setTab('map');loadPlace(s.x.lat,s.x.lon,cap(spotName(s)))}
 });
 $('eclCards').addEventListener('click',function(ev){var b=ev.target.closest('[data-eid]');if(b)openEcl(findEcl(b.getAttribute('data-eid')))});
 $('eclAll').addEventListener('click',function(){openEcl(null)});
 $('eclChip').addEventListener('click',function(){openEcl(findEcl(this.getAttribute('data-eid')))});
-$('eclClose').addEventListener('click',function(){$('eclSheet').hidden=true});
-$('modeEcl').addEventListener('click',function(){if(S.ecl){setMode('ecl');openEcl(S.ecl)}else openEcl(null)});
+$('modeEcl').addEventListener('click',function(){if(S.ecl)setMode('ecl');else openEcl(null)});
+
+/* ======================================================================
+   Tavole dell'atlante: figure e navigazione. Usano i valori già calcolati.
+   ====================================================================== */
+var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+function wide(){return window.innerWidth>=960}
+function tab(){return document.body.getAttribute('data-tab')}
+function isFull(){return document.body.classList.contains('full')}
+function mapShown(){return wide()||tab()==='map'||isFull()}
+function setTab(t){
+  if(isFull())setFull(false);
+  $('sheet').hidden=true;document.body.setAttribute('data-tab',t);
+  [].forEach.call(document.querySelectorAll('.tabs button'),function(b){if(b.getAttribute('data-tab')===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  dirty=true;dockSize();redraw();
+}
+function redraw(){drawBand();drawYear();drawAir();drawEclCanvases()}
+
+/* passaggio graduale da un orario all'altro */
+var glideTok=0;
+function glide(to){
+  stopPlay();var tok=++glideTok,from=S.min,d=to-from,t0=performance.now(),len=Math.min(1100,350+Math.abs(d)*1.2);
+  if(calm||!d){setMin(to);return}
+  (function step(now){if(tok!==glideTok)return;var k=Math.min(1,Math.max(0,(now-t0)/len)),e=k<0.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;setMin(Math.round(from+d*e));if(k<1)requestAnimationFrame(step)})(t0);
+}
+
+/* segmenti di isolinea su una griglia regolare */
+function iso(f,w,h,L,seg){
+  for(var j=0;j<h-1;j++)for(var i=0;i<w-1;i++){
+    var a=f[j*w+i],b=f[j*w+i+1],c=f[(j+1)*w+i+1],d=f[(j+1)*w+i],p=[];if(a!==a||b!==b||c!==c||d!==d)continue;
+    if((a>L)!==(b>L))p.push([i+(L-a)/(b-a),j]);if((b>L)!==(c>L))p.push([i+1,j+(L-b)/(c-b)]);
+    if((c>L)!==(d>L))p.push([i+(L-d)/(c-d),j+1]);if((d>L)!==(a>L))p.push([i,j+(L-a)/(d-a)]);
+    for(var q=0;q+1<p.length;q+=2)seg(p[q],p[q+1]);
+  }
+}
+
+/* ---------- Fig. 1: volta del cielo ---------- */
+var SKYL={pt:null,bid:null,d:null},SOL={key:''};
+/* altezza dell'ostacolo più alto in ogni direzione, palazzi compresi: stessa marcia usata per le ombre */
+function skyline(){
+  if(!S.pt||!W||!W.gnd)return null;if(SKYL.pt===S.pt&&SKYL.bid===W.bid)return SKYL.d;
+  var p=S.pt,out=new Float32Array(360);
+  for(var z=0;z<360;z++){
+    var lo=0.2,hi=89;
+    function blocked(a){var d=sunDir(a,z);if(p.n&&p.bid>=0&&p.n[0]*d[0]+p.n[1]*d[1]+p.n[2]*d[2]<=0.02)return true;return shadedLocal(p.x,p.y,p.z,d[0],d[1],d[2],p.bid)}
+    if(!blocked(lo)){out[z]=0;continue}if(blocked(hi)){out[z]=90;continue}
+    for(var i=0;i<7;i++){var m=(lo+hi)/2;if(blocked(m))lo=m;else hi=m}out[z]=(lo+hi)/2;
+  }
+  SKYL={pt:S.pt,bid:W.bid,d:out};return out;
+}
+function pathOf(doy){var b=Date.UTC(S.year,0,1+doy),t0=b-tzOff(b+432e5)*6e4,o=[];for(var i=0;i<=1440;i+=10)o.push(sunPos(t0+i*6e4));return o}
+var DOME={};
+function drawDome(){
+  if(!day||tab()!=='sole'||isFull())return;var c=prep('dome');if(!c)return;
+  var g=c.g,w=c.w,cx=w/2,cy=w/2,R=w/2-27,a=day.alt[S.min],az=day.az[S.min],i,p,q;
+  var dark=a<-2.5,L=dark?'#eee5d2':INK,Lf=dark?'rgba(238,229,210,':'rgba(58,44,34,';
+  function P(al,z){var r=al>=0?R*(90-al)/90:R*(1+Math.min(18,-al)/18*0.13);return [cx+r*Math.sin(z*RAD),cy-r*Math.cos(z*RAD)]}
+  DOME={P:P,cx:cx,cy:cy,R:R};
+  function trace(list,min){var on=false;g.beginPath();list.forEach(function(s){if(s.alt<min){on=false;return}var t=P(s.alt,s.az);if(on)g.lineTo(t[0],t[1]);else g.moveTo(t[0],t[1]);on=true})}
+  var sk=skyAt(a),k=cloudAt(S.min)*0.5,gr=g.createRadialGradient(cx,cy,R*0.1,cx,cy,R);
+  gr.addColorStop(0,css(mix(sk[0],[176,178,176],k)));gr.addColorStop(1,css(mix(sk[1],[196,192,182],k)));
+  g.fillStyle=gr;g.beginPath();g.arc(cx,cy,R,0,7);g.fill();
+  g.save();g.beginPath();g.arc(cx,cy,R,0,7);g.clip();
+  /* cerchi di altezza e direzioni */
+  g.lineWidth=1;g.strokeStyle=Lf+'.2)';[30,60].forEach(function(h){g.beginPath();g.arc(cx,cy,R*(90-h)/90,0,7);g.stroke()});
+  for(i=0;i<8;i++){p=P(0,i*45);q=P(84,i*45);g.setLineDash(i%2?[1,5]:[]);g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke()}g.setLineDash([]);
+  /* solstizi: i limiti del percorso nell'anno */
+  var key=[S.lat,S.lon,S.year,S.tz].join('|');if(SOL.key!==key)SOL={key:key,a:pathOf(doyOf(6,21)),b:pathOf(doyOf(12,21))};
+  g.strokeStyle=Lf+'.5)';g.setLineDash([3,4]);[SOL.a,SOL.b].forEach(function(s){trace(s,-0.5);g.stroke()});g.setLineDash([]);
+  /* percorso del giorno, nel colore della luce */
+  var seg=[],j;g.lineWidth=5;g.lineCap='butt';
+  for(i=0;i<1440;i+=6){if(day.alt[i]<-0.6||day.alt[i+6]<-0.6)continue;p=P(day.alt[i],day.az[i]);q=P(day.alt[i+6],day.az[i+6]);g.strokeStyle=PHASE[phaseOf(day.alt[i+3])][1];g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke()}
+  g.lineWidth=1;g.strokeStyle=L;for(i=0;i<=1440;i+=6)seg.push({alt:day.alt[i],az:day.az[i]});trace(seg,-0.6);g.stroke();
+  /* palazzi (tratteggio) e rilievi (pieno) attorno al punto scelto */
+  var sl=skyline();
+  if(sl){g.strokeStyle=dark?'rgba(238,229,210,.5)':'rgba(58,44,34,.6)';g.lineWidth=1;for(i=0;i<360;i+=1.5){var s0=sl[Math.floor(i)];if(s0<0.4)continue;p=P(0,i);q=P(Math.min(s0,89.5),i);g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke()}
+    g.lineWidth=1.2;g.strokeStyle=L;g.beginPath();for(i=0;i<=360;i++){p=P(sl[i%360],i);if(i)g.lineTo(p[0],p[1]);else g.moveTo(p[0],p[1])}g.stroke()}
+  if(W&&W.ptHor){g.beginPath();for(i=0;i<=360;i+=2){p=P(Math.max(0,Math.atan(azLookup(W.ptHor,0,i))/RAD),i);if(i)g.lineTo(p[0],p[1]);else g.moveTo(p[0],p[1])}g.closePath();g.moveTo(cx+R+2,cy);g.arc(cx,cy,R+2,0,2*Math.PI);g.fillStyle=dark?'#3b5145':'#6f8570';g.fill('evenodd');g.lineWidth=1;g.strokeStyle=dark?'#1b2738':'#2c4034';g.stroke()}
+  g.restore();
+  /* ore lungo il percorso */
+  g.textAlign='center';g.textBaseline='middle';g.font='500 12px '+MONO;
+  for(i=0;i<24;i++){j=i*60;if(day.alt[j]<1)continue;p=P(day.alt[j],day.az[j]);g.fillStyle=L;g.beginPath();g.arc(p[0],p[1],2.4,0,7);g.fill();
+    if(day.max>=28&&i%2)continue;var dx=cx-p[0],dy=cy-p[1],dl=Math.hypot(dx,dy)||1;if(dl<20)continue;
+    var hx=p[0]+dx/dl*17,hy=p[1]+dy/dl*17,ss=P(a,az);if(a>-1&&Math.hypot(hx-ss[0],hy-ss[1])<19)continue;g.fillText(i,hx,hy)}
+  /* bordo graduato */
+  g.strokeStyle=INK;g.lineWidth=1.3;g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();g.lineWidth=1;
+  for(i=0;i<360;i+=5){var l=i%90===0?0:i%30===0?9:i%10===0?6:3,sn=Math.sin(i*RAD),cs=Math.cos(i*RAD);if(!l)continue;g.beginPath();g.moveTo(cx+R*sn,cy-R*cs);g.lineTo(cx+(R+l)*sn,cy-(R+l)*cs);g.stroke()}
+  g.fillStyle=INK;g.font='600 20px '+SERIF;[['N',0],['E',90],['S',180],['O',270]].forEach(function(d){g.fillText(d[0],cx+(R+15)*Math.sin(d[1]*RAD),cy-(R+15)*Math.cos(d[1]*RAD)+1)});
+  /* alba e tramonto sul bordo */
+  [day.rise,day.set].forEach(function(m){if(m==null)return;var z=day.az[Math.round(m)]*RAD;g.save();g.translate(cx+R*Math.sin(z),cy-R*Math.cos(z));g.rotate(z);g.fillStyle='#b9602f';g.beginPath();g.moveTo(0,1);g.lineTo(-6,-10);g.lineTo(6,-10);g.fill();g.restore()});
+  /* asta al centro: raggio in arrivo e ombra che ne risulta (1 m di asta = un decimo del raggio) */
+  p=P(a,az);
+  if(a>0){var ux=(p[0]-cx),uy=(p[1]-cy),ul=Math.hypot(ux,uy)||1,sh=Math.min(R*0.86,R*0.1/Math.tan(a*RAD));ux/=ul;uy/=ul;
+    var pw=pointLit(a,az);
+    if(pw){g.strokeStyle='#b9602f';g.lineWidth=1;[-5,0,5].forEach(function(o){g.beginPath();g.moveTo(p[0]-uy*o-ux*15,p[1]+ux*o-uy*15);g.lineTo(cx-uy*o+ux*(o?14:9),cy+ux*o+uy*(o?14:9));g.stroke()});
+      g.strokeStyle='#4d5a70';g.lineWidth=5;g.lineCap='butt';g.beginPath();g.moveTo(cx,cy);g.lineTo(cx-ux*sh,cy-uy*sh);g.stroke()}
+  }
+  g.fillStyle=dark?'#1b2738':'#f8f3e8';g.strokeStyle=L;g.lineWidth=1.3;g.beginPath();g.arc(cx,cy,4.5,0,7);g.fill();g.stroke();
+  /* il sole */
+  if(a>-0.833){g.strokeStyle='#8a5a10';g.lineWidth=1;for(i=0;i<24;i++){var r1=13,r2=i%2?16:19,t2=i*15*RAD;g.beginPath();g.moveTo(p[0]+r1*Math.cos(t2),p[1]+r1*Math.sin(t2));g.lineTo(p[0]+r2*Math.cos(t2),p[1]+r2*Math.sin(t2));g.stroke()}
+    g.fillStyle=a<6?'#d9803f':'#dba93a';g.strokeStyle=INK;g.lineWidth=1.2;g.beginPath();g.arc(p[0],p[1],10,0,7);g.fill();g.stroke()}
+  else{g.fillStyle='#f1eadb';g.strokeStyle=INK;g.lineWidth=1.4;g.beginPath();g.arc(p[0],p[1],7,0,7);g.fill();g.stroke();g.fillStyle='#b9602f';g.beginPath();g.arc(p[0],p[1],2.4,0,7);g.fill()}
+}
+(function(){
+  var cv=$('dome'),on=false;
+  function near(e){if(!DOME.P||!day)return false;var r=cv.getBoundingClientRect(),p=DOME.P(day.alt[S.min],day.az[S.min]);return Math.hypot(e.clientX-r.left-p[0],e.clientY-r.top-p[1])<34}
+  function go(e){var r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,b=1e9,bm=S.min;for(var m=0;m<1440;m+=5){var p=DOME.P(day.alt[m],day.az[m]),d=Math.hypot(p[0]-x,p[1]-y)+Math.abs(m-S.min)*0.02;if(d<b){b=d;bm=m}}setMin(bm)}
+  cv.addEventListener('pointerdown',function(e){if(near(e)){on=true;stopPlay();try{cv.setPointerCapture(e.pointerId)}catch(_){ }}});
+  cv.addEventListener('pointermove',function(e){if(on)go(e)});
+  ['pointerup','pointercancel'].forEach(function(n){cv.addEventListener(n,function(){on=false})});
+  cv.addEventListener('touchstart',function(e){var t=e.touches[0];if(t&&near(t)&&e.cancelable)e.preventDefault()},{passive:false});
+  cv.addEventListener('touchmove',function(e){if(on&&e.cancelable)e.preventDefault()},{passive:false});
+})();
+function renderTrio(){
+  function it(n,m,x){return '<button type="button"'+(m==null?' disabled':' data-m="'+Math.round(m)+'"')+'><i>'+n+'</i><b>'+fmt(m)+'</b><small>'+x+'</small></button>'}
+  function dz(m){return m==null?'—':compass(day.az[Math.round(m)])+' '+Math.round(day.az[Math.round(m)])+'°'}
+  $('trio').innerHTML=it('Alba',day.rise,dz(day.rise))+it('Culmine',day.noon,'alto '+num(day.max,1)+'°')+it('Tramonto',day.set,dz(day.set));
+}
+$('trio').addEventListener('click',function(e){var b=e.target.closest('[data-m]');if(b)glide(Math.min(1435,+b.getAttribute('data-m')))});
+
+/* ---------- Fig. 3: l'anno della luce ---------- */
+var YR={key:''};
+function yearData(){
+  var key=[S.lat,S.lon,S.year,S.tz].join('|');if(YR.key===key)return YR;
+  var n=daysIn(S.year),r=[],s=[],ty=[],f=S.lat*RAD;
+  for(var d=0;d<n;d++){
+    var b=Date.UTC(S.year,0,1+d),off=tzOff(b+432e5),t0=b-off*6e4,noon=b+432e5-S.lon*4*6e4,p1=sunPos(noon);
+    /* due passi: transito, poi angolo orario di alba e tramonto alla stessa soglia di −0,833° */
+    function ev(th,sg){var t=noon;for(var i=0;i<4;i++){var q=sunPos(t),al=q.alt*RAD,za=q.az*RAD,sd=Math.sin(f)*Math.sin(al)+Math.cos(f)*Math.cos(al)*Math.cos(za),cd=Math.sqrt(1-sd*sd),H=Math.atan2(-Math.sin(za)*Math.cos(al)/cd,(Math.sin(al)-Math.sin(f)*sd)/(Math.cos(f)*cd)),c=(Math.sin(th*RAD)-Math.sin(f)*sd)/(Math.cos(f)*cd);
+      if(c>1)return -1;if(c<-1)return -2;t+=(sg*Math.acos(c)-H)/RAD*4*6e4}return (t-t0)/6e4}
+    r.push([ev(-0.833,-1),ev(-6,-1),ev(6,-1)]);s.push([ev(-0.833,1),ev(-6,1),ev(6,1)]);
+  }
+  return YR={key:key,n:n,r:r,s:s};
+}
+function drawYear(){
+  if(!day||tab()!=='sole'||isFull())return;var c=prep('yearCv');if(!c)return;var g=c.g,w=c.w,H=c.h-20,D=yearData(),x,i;
+  function Y(m){return Math.max(0,Math.min(1440,m))/1440*H}
+  g.fillStyle=PHASE.night[1];g.fillRect(0,0,w,H);
+  function span(k,col){g.fillStyle=col;for(x=0;x<w;x++){var d=Math.min(D.n-1,Math.floor((x+0.5)/w*D.n)),a=D.r[d][k],b=D.s[d][k];if(a===-1)continue;if(a===-2){g.fillRect(x,0,1.3,H);continue}g.fillRect(x,Y(a),1.3,Y(b)-Y(a))}}
+  span(1,PHASE.blue[1]);span(0,PHASE.gold[1]);span(2,'#efe3bd');
+  g.strokeStyle='rgba(58,44,34,.28)';g.lineWidth=1;g.setLineDash([1,4]);[6,12,18].forEach(function(h){g.beginPath();g.moveTo(0,Y(h*60));g.lineTo(w,Y(h*60));g.stroke()});g.setLineDash([]);
+  g.font='400 12px '+MONO;g.textBaseline='bottom';g.textAlign='left';g.fillStyle=INK;g.fillText('12',4,Y(720)-2);
+  g.textAlign='center';g.textBaseline='alphabetic';'gfmamglasond'.split('').forEach(function(m,k){var a=doyOf(k+1,1),b=k<11?doyOf(k+2,1):D.n;g.fillStyle=SOFT;g.fillText(m,(a+b)/2/D.n*w,H+16);if(k){g.fillStyle='rgba(58,44,34,.5)';g.fillRect(a/D.n*w,H,1,5)}});
+  x=(S.doy+0.5)/D.n*w;g.fillStyle=INK;g.fillRect(x-0.75,0,1.5,H);
+  var y=S.min/1440*H;g.fillStyle='#dba93a';g.strokeStyle=INK;g.lineWidth=1.3;g.beginPath();g.arc(x,y,7,0,7);g.fill();g.stroke();
+  [day.rise,day.set].forEach(function(m){if(m==null)return;g.fillStyle='#f8f3e8';g.beginPath();g.arc(x,Y(m),3.5,0,7);g.fill();g.stroke()});
+}
+
+/* ---------- Tavola III: atmosfera ---------- */
+function wxAt(off,h){while(h>23){h-=24;off++}var k=new Date(Date.UTC(S.year,0,1+S.doy+off)).toISOString().slice(0,10),d=WX&&WX.days[k];return function(f){var v=d&&d[f]?d[f][h]:null;return v==null?null:v}}
+var AICO={
+  t:'<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 3.500a2.500 2.500 0 0 0-2.500 2.500v9a5 5 0 1 0 5 0V6A2.500 2.500 0 0 0 13 3.500z" fill="none" stroke="#3a2c22"/><circle cx="13" cy="19" r="2.800" fill="#b9602f"/><path d="M13 17V9" stroke="#b9602f" stroke-width="1.600"/></svg>',
+  h:'<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 3.500c4 5.500 6.500 8.500 6.500 12a6.500 6.500 0 0 1-13 0c0-3.500 2.500-6.500 6.500-12z" fill="none" stroke="#3a2c22"/><path d="M8.500 15h9M9 18h8M11 21h4" stroke="#7f97a8"/></svg>',
+  v:'<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M2 20h22M5 20l5-9 4 6M12 20l5-6 5 6" fill="none" stroke="#3a2c22"/><path d="M3 8h20M6 5h14" stroke="#9db4c0"/></svg>',
+  p:'<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M6 13a4 4 0 0 1 .6-7.900A6 6 0 0 1 18 6a3.600 3.600 0 0 1 1 7z" fill="none" stroke="#3a2c22"/><path d="M8 16l-2 6M13 16l-2 6M18 16l-2 6" stroke="#5f7f94" stroke-width="1.400"/></svg>',
+  c:'<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M7 19a4.500 4.500 0 0 1 .5-9A6.500 6.500 0 0 1 20 10a4.500 4.500 0 0 1 0 9z" fill="none" stroke="#3a2c22"/><path d="M8 13h11M6 16h15" stroke="#66748a"/></svg>'};
+function windIco(d){return '<svg viewBox="-13 -13 26 26" aria-hidden="true"><circle r="11" fill="none" stroke="#cdbfa4"/><g transform="rotate('+(d+180)+')"><path d="M0-9 4 6 0 3-4 6z" fill="#3a2c22"/></g></svg>'}
+function drawAir(){
+  if(!day||tab()!=='aria'||isFull())return;
+  var h=Math.min(23,Math.round(S.min/60)),v=wxAt(0,h),has=!!clouds,q;
+  $('airOn').hidden=!has;$('head3').style.left=(S.min/1440*100)+'%';
+  if(!has){$('airTitle').textContent='Nessuna previsione per questo giorno';$('airLead').textContent='Sole e luna si calcolano comunque: qui sotto trovi le ore di luce e di buio pieno.'}
+  else{
+    $('airTitle').textContent=cap(wmo(v('w'))||'cielo')+' alle '+h+':00';
+    var ly=v('cl')!=null&&v('cm')!=null&&v('ch')!=null?', '+Math.round(v('cl'))+'% basse, '+Math.round(v('cm'))+'% medie, '+Math.round(v('ch'))+'% alte':'';
+    $('airLead').textContent='Nuvole '+Math.round(clouds[h]*100)+'%'+ly+'. Luce stimata '+$('lux').textContent.replace('≈ ','circa ')+', '+$('verdict').textContent.toLowerCase()+'.';
+    var out=[];
+    function add(n,ico,val,sm){out.push('<div><dt>'+n+'</dt><dd>'+ico+(val==null?'<small>dato non disponibile</small>':'<span>'+val+'</span>'+(sm?'<small>'+sm+'</small>':''))+'</dd></div>')}
+    q=v('t');add('Temperatura',AICO.t,q==null?null:num(q,0)+' °C');
+    q=v('ws');add('Vento',windIco(v('wd')||0),q==null?null:Math.round(q),'km/h'+(v('wd')!=null?'<br>da '+compass(v('wd')):''));
+    q=v('vi');add('Visibilità',AICO.v,q==null?null:q>=10000?Math.round(q/1000):num(q/1000,1),'km');
+    q=v('hu');add('Umidità',AICO.h,q==null?null:Math.round(q)+'%');
+    q=v('p');add('Pioggia',AICO.p,q==null?null:Math.round(q)+'%',v('pr')!=null?num(v('pr'),1)+' mm<br>nell’ora':'');
+    q=v('c');add('Nuvole',AICO.c,q==null?null:Math.round(q)+'%');
+    $('gauge').innerHTML=out.join('');
+    drawSection();
+  }
+}
+function layerAt(k,m){var x=m/60,i=Math.floor(x),a=wxAt(0,i)(k),b=wxAt(0,i+1)(k);if(a==null)return null;if(b==null)b=a;return (a+(b-a)*(x-i))/100}
+function drawSection(){
+  var c=prep('sectCv');if(!c)return;var g=c.g,w=c.w,H=c.h,G0=212,x,m,i,band=[['ch',12,68,'alte'],['cm',78,136,'medie'],['cl',146,204,'basse']];
+  for(x=0;x<w;x+=2){m=Math.min(1440,Math.round((x+1)/w*1440));var s=skyAt(day.alt[m]),gr=g.createLinearGradient(0,0,0,G0);gr.addColorStop(0,css(s[0]));gr.addColorStop(1,css(s[1]));g.fillStyle=gr;g.fillRect(x,0,2.4,G0)}
+  /* percorso del sole */
+  var hi=Math.min(90,90-Math.abs(S.lat)+23.44)+6;function Y(a){return G0-a/hi*(G0-10)}
+  g.strokeStyle='#8a5a10';g.lineWidth=1;g.beginPath();var on=false;for(m=0;m<=1440;m+=5){if(day.alt[m]<0){on=false;continue}x=m/1440*w;if(on)g.lineTo(x,Y(day.alt[m]));else g.moveTo(x,Y(day.alt[m]));on=true}g.stroke();
+  var a=day.alt[S.min];if(a>-0.833){g.fillStyle=a<6?'#d9803f':'#dba93a';g.strokeStyle=INK;g.beginPath();g.arc(S.min/1440*w,Y(Math.max(0,a)),11,0,7);g.fill();g.stroke()}
+  /* nuvole: linee che compaiono dove la copertura supera la loro soglia */
+  var ord=[7,2,10,4,0,12,6,1,9,3,11,5,8,13],cov={},st=3;
+  band.forEach(function(b){cov[b[0]]=[];for(x=0;x<=w;x+=st)cov[b[0]].push(layerAt(b[0],Math.min(1439,x/w*1440)))});
+  g.lineWidth=1.8;g.lineCap='round';
+  band.forEach(function(b,bi){var n=14,arr=cov[b[0]];for(var r=0;r<n;r++){var y=b[1]+(b[2]-b[1])*(r+0.5)/n,th=(ord[(r+bi*3)%n]+0.5)/n;
+    for(i=0;i<arr.length-1;i++){x=i*st;var wob=0.07*Math.sin(x*0.09+r*2.1)+0.05*Math.sin(x*0.031+r*5+bi);if(arr[i]==null||arr[i]<0.02||arr[i]+wob*(arr[i]<0.97?1:0)<th)continue;
+      var al=day.alt[Math.min(1440,Math.round(x/w*1440))];g.strokeStyle=al<-5?'rgba(238,229,210,.8)':'rgba(58,60,66,.82)';g.beginPath();g.moveTo(x,y+Math.sin(x*0.05+r)*0.9);g.lineTo(x+st,y+Math.sin((x+st)*0.05+r)*0.9);g.stroke()}}});
+  /* quote */
+  g.font='400 12px '+MONO;g.textBaseline='middle';g.textAlign='left';
+  [['8 km',73],['3 km',141]].forEach(function(k){var tw=g.measureText(k[0]).width;g.strokeStyle='rgba(241,234,219,.65)';g.lineWidth=1;g.setLineDash([2,4]);g.beginPath();g.moveTo(tw+10,k[1]);g.lineTo(w,k[1]);g.stroke();g.setLineDash([]);g.fillStyle='#f8f3e8';g.fillRect(0,k[1]-8,tw+8,16);g.fillStyle=INK;g.fillText(k[0],4,k[1]+0.5)});
+  g.fillStyle=INK;g.fillRect(0,G0,w,1.2);
+  /* pioggia */
+  var mx=0,mh=0;for(i=0;i<24;i++){var p=wxAt(0,i)('p');if(p==null)continue;if(p>mx){mx=p;mh=i}var bx=i/24*w,bw=w/24,hh=p/100*40;g.strokeStyle='#5f7f94';g.lineWidth=1.3;for(var k=0;k<4;k++){var xx=bx+(k+0.5)*bw/4;if(hh<0.8)continue;g.beginPath();g.moveTo(xx,G0+3);g.lineTo(xx-2,G0+3+hh);g.stroke()}}
+  g.fillStyle=SOFT;g.textBaseline='alphabetic';if(mx>=5){var tx=(mh+0.5)/24*w;g.textAlign=tx<70?'left':tx>w-70?'right':'center';g.fillText('pioggia max '+mx+'%',tx,Math.min(H-1,G0+16+mx/100*40))}else{g.textAlign='left';g.fillText('pioggia sotto il 5%',0,G0+18)}
+}
+function med(a){a=a.filter(function(v){return v!=null}).sort(function(x,y){return x-y});return a.length?a[a.length>>1]:null}
+function maxOf(a){a=a.filter(function(v){return v!=null});return a.length?Math.max.apply(null,a):null}
+function avg(a){a=a.filter(function(v){return v!=null});return a.length?a.reduce(function(x,y){return x+y},0)/a.length:null}
+/* buio astronomico (sole sotto −18°) dal mezzogiorno del giorno scelto al successivo, con la luna */
+var NG={key:''};
+function nightInfo(){
+  var key=[S.lat,S.lon,S.year,S.doy,S.tz].join('|');if(NG.key===key)return NG;
+  var o={key:key,a:null,b:null,free:0,ok:!!(window.ECL&&ECL.ready())},t0=msAt(720),A=window.Astronomy;
+  for(var i=0;i<=1440;i+=5){if(sunPos(t0+i*6e4).alt<-18){if(o.a==null)o.a=i;o.b=i}}
+  if(o.ok){
+    var tm=A.MakeTime(new Date(msAt(1440))),obs=new A.Observer(S.lat,S.lon,0);
+    o.ph=A.MoonPhase(tm);o.il=A.Illumination(A.Body.Moon,tm).phase_fraction;
+    if(o.a!=null)for(i=o.a;i<o.b;i+=10)if(ECL.bodyAt('moon',t0+i*6e4,S.lat,S.lon,0).alt<0||o.il<0.1)o.free+=Math.min(10,o.b-i);
+    ['up','dn'].forEach(function(k,j){var r=null;try{r=A.SearchRiseSet(A.Body.Moon,obs,j?-1:1,new Date(t0),1)}catch(e){}o[k]=r?r.date.getTime():null});
+  }
+  return NG=o;
+}
+var OK1='<svg viewBox="0 0 12 12" aria-label="sì"><path d="M1.500 6.500 4.500 9.500 10.500 2.500"/></svg>',KO1='<svg viewBox="0 0 12 12" aria-label="no"><path d="M2.500 2.500l7 7M9.500 2.500l-7 7"/></svg>',NA1='<svg viewBox="0 0 12 12" aria-label="dato mancante"><path d="M2 6h8"/></svg>';
+function renderGenres(){
+  if(!day)return;var N=nightInfo(),list=[];
+  function hrs(a,b){var o=[];for(var h=a;h<=b;h++)o.push(h);return o}
+  function col(H,k){return H.map(function(h){return wxAt(0,h)(k)})}
+  function chk(l,val,ok,lim){return {l:l,v:val,ok:ok,lim:lim}}
+  function rain(H){var v=maxOf(col(H,'p'));return chk('Pioggia',v==null?null:'max '+Math.round(v)+'%',v<30,'sotto 30%')}
+  function wind(H,lim){var v=maxOf(col(H,'ws'));return chk('Vento',v==null?null:'max '+Math.round(v)+' km/h',v<=lim,'fino a '+lim)}
+  function vis(H){var v=med(col(H,'vi'));return chk('Visibilità',v==null?null:num(v/1000,v<10000?1:0)+' km',v>=10000,'da 10 km')}
+  function twi(name,m,a,b){
+    if(m==null){list.push({n:name,w:'il sole non '+(name==='Alba'?'sorge':'tramonta')+' in questa data',c:[]});return}
+    var h=Math.min(23,Math.round(m/60)),x=wxAt(0,h),lo=x('cl'),hg=maxOf([x('cm'),x('ch')]);
+    list.push({n:name,w:rangeTxt(a,b),c:[chk('Nuvole basse',lo==null?null:Math.round(lo)+'%',lo<=40,'fino a 40%'),chk('Nuvole medie o alte da colorare',hg==null?null:Math.round(hg)+'%',hg>=20&&hg<=80,'20–80%'),rain([h])]});
+  }
+  var DH=day.rise!=null&&day.set!=null?hrs(Math.ceil(day.rise/60),Math.floor(day.set/60)):day.max>0?hrs(0,23):[];
+  list.push({n:'Paesaggio',w:DH.length?'di giorno, '+(day.rise!=null&&day.set!=null?rangeTxt(day.rise,day.set):'tutto il giorno'):'il sole non sorge',c:DH.length?[rain(DH),vis(DH),wind(DH,25)]:[]});
+  twi('Alba',day.rise,day.goldA,day.goldAend);twi('Tramonto',day.set,day.goldB,day.blueB);
+  var NH=day.blueBend!=null?hrs(Math.min(23,Math.ceil(day.blueBend/60)),23):[];
+  list.push({n:'Notturna',w:NH.length?'dalle '+fmt(day.blueBend)+' a mezzanotte':'nessuna notte piena prima di mezzanotte',c:NH.length?[rain(NH),wind(NH,20),vis(NH)]:[]});
+  if(N.a==null)list.push({n:'Astronomica',w:'il cielo non diventa mai del tutto buio',c:[],no:1});
+  else{var AH=hrs(Math.ceil((720+N.a)/60),Math.floor((720+N.b)/60)),cl=avg(col(AH,'c')),hu=avg(col(AH,'hu')),full=AH.every(function(h){return wxAt(0,h)('c')!=null});
+    list.push({n:'Astronomica',w:'buio pieno '+fmt(720+N.a)+'–'+fmt(720+N.b),c:[chk('Nuvole, media',cl==null||!full?null:Math.round(cl)+'%',cl<=25,'fino a 25%'),chk('Buio senza luna',N.ok?dur(N.free):null,N.free>=180,'da 3 h'),chk('Umidità, media',hu==null||!full?null:Math.round(hu)+'%',hu<=85,'fino a 85%')]})}
+  $('genres').innerHTML=list.map(function(x){
+    var known=x.c.filter(function(c){return c.v!=null}),bad=known.filter(function(c){return !c.ok}).length,k='off',t='senza dati';
+    if(x.no){k='no';t='sfavorevole'}
+    else if(x.c.length&&x.c[0].v!=null&&known.length>1){if(!x.c[0].ok||bad>1){k='no';t='sfavorevole'}else if(bad||known.length<x.c.length){k='mid';t='incerta'}else{k='yes';t='favorevole'}}
+    return '<div class="genre"><header><h3>'+x.n+'</h3><span class="v '+k+'">'+t+'</span><span class="w">'+x.w+'</span></header>'+(known.length?'<ul>'+x.c.map(function(c){return '<li class="'+(c.v==null?'na':c.ok?'':'ko')+'">'+(c.v==null?NA1:c.ok?OK1:KO1)+'<span>'+c.l+'</span><b>'+(c.v==null?'non disponibile':c.v+' ('+c.lim+')')+'</b></li>'}).join('')+'</ul>':'')+'</div>'}).join('');
+  /* luna */
+  if(!N.ok){$('moonBox').innerHTML='<p>Il calcolo della luna non è disponibile su questo browser.</p>';return}
+  var ph=N.ph,nm=ph<14||ph>346?'Luna nuova':ph<76?'Falce crescente':ph<104?'Primo quarto':ph<166?'Gibbosa crescente':ph<194?'Luna piena':ph<256?'Gibbosa calante':ph<284?'Ultimo quarto':'Falce calante';
+  var rx=(46*Math.abs(Math.cos(ph*RAD))).toFixed(2),wax=ph<180,flip=(wax?1:-1)*(S.lat<0?-1:1),gib=ph>90&&ph<270;
+  $('moonBox').innerHTML='<svg viewBox="-52 -52 104 104" role="img" aria-label="'+nm+'"><circle r="46" fill="#26344b" stroke="#3a2c22"/><g transform="scale('+flip+' 1)"><path d="M0-46A46 46 0 0 1 0 46A'+rx+' 46 0 0 '+(gib?1:0)+' 0-46z" fill="#f4ead2"/></g><g fill="none" stroke="#8a7a62" stroke-width=".7" opacity=".55"><circle cx="-12" cy="-14" r="11"/><circle cx="12" cy="-8" r="8"/><circle cx="-6" cy="16" r="6"/><circle cx="17" cy="17" r="4"/><circle cx="-28" cy="6" r="5"/></g></svg>'+
+    '<div><strong>'+nm+'</strong><p>illuminata al '+Math.round(N.il*100)+'%<br>'+(N.up?'sorge '+moonWhen(N.up)+'<br>':'')+(N.dn?'tramonta '+moonWhen(N.dn):'')+'</p></div>';
+}
+function moonWhen(t){return 'alle '+tHM(t)+(dayUTC(t)>day.base?' del '+dateShort.format(new Date(dayUTC(t))):'')}
+
+/* ---------- mappa: bussola solare e direzioni a terra ---------- */
+function sundial(){
+  if(!G||!day)return;var a=day.alt[S.min],z=day.az[S.min],tg=G.ctl?G.ctl.target:{x:0,z:0},hd=Math.atan2(tg.x-G.camera.position.x,-(tg.z-G.camera.position.z))/RAD;
+  $('sdRose').setAttribute('transform','rotate('+(-hd).toFixed(1)+')');$('sdNt').setAttribute('transform','rotate('+hd.toFixed(1)+' 0 -38)');
+  $('sdSun').setAttribute('transform','rotate('+z.toFixed(1)+')');$('sdShade').setAttribute('transform','rotate('+(z+180).toFixed(1)+')');
+  var up=a>0;$('sdSun').style.display=$('sdShade').style.display=up?'':'none';
+  $('sdTxt').innerHTML=up?'luce da '+compass(z)+'<br>ombra di 1 m:<br>'+(a<1?'oltre 50':num(1/Math.tan(a*RAD),1))+' m':'sole sotto<br>l’orizzonte';
+}
+function ribbon(col,op){
+  var g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(122*3),3));var ix=[];for(var i=0;i<60;i++)ix.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);g.setIndex(ix);
+  var m=new T.Mesh(g,new T.MeshBasicMaterial({color:col,transparent:true,opacity:op,side:T.DoubleSide,depthTest:false,depthWrite:false}));m.frustumCulled=false;m.renderOrder=3;G.scene.add(m);return m;
+}
+function wideLabel(){var c=document.createElement('canvas');c.width=320;c.height=72;var s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),transparent:true,depthTest:false,depthWrite:false}));s.scale.set(190*KS,43*KS,1);s.renderOrder=4;s.userData.c=c;G.scene.add(s);return s}
+function layRibbon(m,az,wd){
+  var p=S.pt,sx=Math.sin(az*RAD),sz=-Math.cos(az*RAD),lim=HALF-2,t=1e9;if(sx>1e-9)t=Math.min(t,(lim-p.x)/sx);if(sx<-1e-9)t=Math.min(t,(-lim-p.x)/sx);if(sz>1e-9)t=Math.min(t,(lim-p.z)/sz);if(sz<-1e-9)t=Math.min(t,(-lim-p.z)/sz);
+  var a=m.geometry.attributes.position;for(var i=0;i<=60;i++){var d=t*i/60,x=p.x+sx*d,z=p.z+sz*d,y=groundH(x,z)+1.5;a.setXYZ(i*2,x-sz*wd,y,z+sx*wd);a.setXYZ(i*2+1,x+sz*wd,y,z-sx*wd)}a.needsUpdate=true;
+  return [p.x+sx*t,groundH(p.x+sx*t,p.z+sz*t),p.z+sz*t];
+}
+function rays(a,az){
+  if(!G)return;if(!G.rb)G.rb={r:ribbon(0xc9743a,.75),s:ribbon(0xb0502a,.75),n:ribbon(0xe0a320,.95),lr:wideLabel(),ls:wideLabel()};
+  var b=G.rb,show=!!(S.pt&&W&&S.mode!=='ecl');
+  b.r.visible=b.lr.visible=show&&day.rise!=null;b.s.visible=b.ls.visible=show&&day.set!=null;b.n.visible=show&&a>0;
+  if(!show)return;
+  [['r','lr',day.rise,'alba '],['s','ls',day.set,'tramonto ']].forEach(function(k){if(k[2]==null)return;var e=layRibbon(b[k[0]],day.az[Math.round(k[2])],1.3*KS),sp=b[k[1]];sp.position.set(e[0],e[1]+34*KS,e[2]);var tx=k[3]+fmt(k[2]);
+    if(sp.userData.t!==tx){sp.userData.t=tx;var c=sp.userData.c,g=c.getContext('2d');g.clearRect(0,0,320,72);g.font='500 34px '+MONO;var tw=g.measureText(tx).width+28;g.fillStyle='#f8f3e8';g.strokeStyle=INK;g.lineWidth=2;g.fillRect(160-tw/2,8,tw,52);g.strokeRect(160-tw/2,8,tw,52);g.fillStyle='#8f4420';g.textAlign='center';g.textBaseline='middle';g.fillText(tx,160,35);sp.material.map.needsUpdate=true}});
+  if(a>0)layRibbon(b.n,az,2.4*KS);
+}
+
+/* ---------- Tavola IV: figure delle eclissi ---------- */
+var LAND=[[-596,-800,-3,-5,-3,-5,-21,1,-22,0,-12,3,0,1,-6,2,23,0,21,-1,8,4,5,4,10,-4],[-1592,-795,-19,-1,-13,3,-6,4,-1,0,-6,3,6,4,19,-2,10,-3,7,-3,3,-5],[-452,-780,13,-5,4,-6,1,-4,1,-5,-16,-3,-16,-3,-19,-2,-21,-2,-24,0,-13,4,2,4,21,3,9,3,6,4,5,4,6,3,6,5,5,0,15,2,15,-2],[-1212,-735,13,-2,12,2,-6,-3,-9,-3,-14,1,-10,3,2,4,12,-2],[-1256,-735,16,-4,-6,1,-13,1,-14,2,7,3,10,-3],[-990,-719,11,-2,11,1,6,-5,-8,1,-12,-1,-12,1,-14,-1,-10,2,-5,4,6,2,13,-2,14,0],[-685,-710,2,-4,-2,-4,-3,-4,-12,-1,-11,-2,-13,0,5,4,-12,-1,-11,-2,-8,3,0,4,11,4,7,1,11,0,3,5,1,4,0,8,5,5,9,1,6,-4,2,-3,4,-5,4,-4,2,-5],[-1800,-847,1,0,8,6,18,-4,2,1,2,1,4,1,3,1,1,0,2,0,1,0,14,-4,13,4,2,0,29,2,10,-2,5,-1,15,-4,28,-2,23,-3,38,-3,29,3,43,-2,24,-3,26,3,28,3,2,4,-39,1,-33,2,-8,4,-27,2,2,5,4,4,3,3,-2,5,-16,2,-8,4,-15,3,24,-1,23,2,15,-3,17,3,17,3,8,4,-4,4,-13,2,-14,3,-21,1,-18,1,-19,1,-7,4,-13,3,-8,4,-3,11,5,-1,9,-3,17,1,16,1,8,-4,16,1,13,2,13,3,11,3,15,1,0,4,-4,4,3,3,13,2,6,-3,15,2,12,2,14,0,13,1,14,3,11,2,12,2,8,-1,7,0,14,1,14,-2,13,0,14,2,13,-1,15,-1,14,0,14,0,15,0,14,0,10,3,12,2,13,-2,12,1,11,4,6,-3,4,-4,6,-3,10,3,12,-4,14,-1,11,-3,15,1,12,2,15,-1,14,-1,14,-2,5,4,-7,4,-5,3,-12,1,-6,4,-2,3,-4,8,8,-2,13,0,13,0,12,-1,10,-3,4,-4,14,0,13,1,13,2,13,1,10,-2,13,1,9,7,8,-4,11,-2,13,1,8,-4,13,0,12,-1,12,-3,8,4,4,4,10,-4,14,1,10,-2,7,-4,13,1,10,2,11,3,12,1,14,2,13,1,9,2,6,3,3,5,-2,4,-3,4,-3,3,-3,4,-3,4,0,4,1,4,4,3,4,5,2,3,-2,5,-1,4,4,4,6,3,6,4,7,3,8,3,4,4,6,3,6,3,10,0,6,3,7,2,8,1,7,3,6,3,8,1,6,-2,-4,-4,-10,-3,-4,-2,-8,2,-8,-1,-7,-2,-7,-3,-5,-3,-1,-4,0,-4,5,-3,-7,-2,-9,-1,-6,-3,-6,-3,-6,-5,-2,-4,4,-4,5,-3,8,-2,8,-3,4,-4,2,-4,3,-4,5,-3,3,-4,1,-9,3,-4,1,-4,3,-4,-1,-5,-6,-4,-6,-3,-13,-2,-4,-3,-7,-4,-15,-3,-13,-2,-12,-2,-14,-2,-8,-4,-16,-1,-18,1,-16,-1,-16,0,3,-4,15,-2,11,-3,6,-3,-11,-3,-17,1,-14,-3,-1,-4,0,-4,12,-3,2,-4,12,-4,22,-1,18,-3,14,-3,18,-3,25,-2,24,-2,17,-3,19,-4,10,-4,5,-4,12,3,16,3,18,3,21,3,17,3,25,0,25,-1,20,-3,6,4,14,3,26,1,19,2,19,2,21,1,22,2,15,3,-7,3,-4,4,0,3,-19,0,-21,-2,-19,0,-3,4,1,8,5,2,14,2,17,2,12,3,12,3,9,4,14,2,13,1,7,1,16,1,14,1,13,2,12,2,11,3,14,3,9,3,9,3,3,4,-11,2,4,4,7,4,10,1,11,3,10,3,8,4,5,5,7,2,12,0,5,-4,12,0,0,4,5,4,11,-1,3,-4,12,-1,13,2,12,1,11,0,5,-4,11,3,10,2,11,1,11,1,11,3,11,1,8,3,6,3,8,-2,10,1,8,-5,5,-3,12,2,4,4,10,2,13,0,4,-4,8,4,11,1,12,0,11,0,11,-1,11,-1,4,-3,7,-3,11,2,11,0,12,0,11,0,10,2,11,1,8,3,10,1,10,1,8,3,5,6,6,3,10,-2,4,-3,9,-2,10,0,7,-3,7,-3,11,3,3,4,9,2,11,3,9,1,12,2,8,2,8,3,8,2,9,-1,9,3,7,3,9,0,9,2,1,4,9,3,8,1,10,2,9,1,9,-1,10,-1,8,-2,1,-5,8,-3,6,-3,12,-1,7,-3,8,-3,10,0,8,2,9,4,9,-2,10,-1,9,-2,10,0,10,0,8,-11,0,-2,-1,-5,-10,-2,-8,-4,1,-4,12,0,-2,-4,-5,-3,-5,-5,8,-3,12,-1,11,2,6,4,3,4,6,3,6,3,2,3,6,5,6,1,11,1,10,1,10,1,5,4,3,4,7,4,10,2,8,2,6,4,6,1,7,2,10,-1,9,1,10,1,11,0,7,2,5,7,4,-3,4,-5,9,-1,9,-1,10,1,10,-1,9,0,7,1,8,-1,8,-2,9,2,11,0,9,1,10,-1,7,3,5,3,7,3,12,7,7,-1,7,-3,7,-3,13,-6,10,-1,9,0,11,2,10,1,9,3,6,3,12,0,7,2,8,-2,5,-3,7,-3,11,0,7,-2,12,-3,12,-1,11,1,8,3,6,3,9,1,9,-1,11,-1,9,1,9,0,9,-1,9,-1,9,2,11,2,10,0,11,0,10,1,9,1,2,5,1,4,6,-3,2,-4,3,-4,4,-4,9,-2,11,1,13,0,9,1,13,0,10,0,13,0,11,-1,7,-3,-2,-4,6,-3,11,-2,11,-3,13,-2,14,-1,10,-2,11,0,7,3,9,-2,7,-3,9,-3,12,-1,12,-1,5,-4,11,-2,8,-4,11,-1,11,0,11,-1,12,0,12,0,11,-2,11,-2,10,-2,7,-3,-1,-4,-5,-3,-5,-5,-3,-3,-5,-5,-13,-1,-6,-4,-13,-2,-5,-4,-6,-3,-8,-4,-4,-4,-2,-3,-1,-5,0,-4,6,-4,2,-3,4,-4,19,-1,4,-5,-18,-1,-15,-2,-19,-1,-9,-5,-2,-5,-4,-4,-5,-3,13,-4,5,-4,9,-4,12,-3,14,-3,15,-3,23,-3,5,-5,29,-2,2,-1,7,-3,28,2,23,-3,-3583,-2],[-678,-538,13,-7,14,-2,-4,-5,-10,0,-5,3,-3,-4,-8,-3,-11,1,-8,3,-10,1,-13,6,-10,5,-14,12,9,-2,14,-7,13,-4,5,5,3,7,10,4,7,-1,3,-5,5,-7],[-585,-511,8,-4,-3,-4,-14,-3,-4,4,-9,-5,-5,5,12,5,8,-2,7,4],[703,-497,-16,-1,0,6,2,4,0,2,7,-3,9,-2,1,-2,-3,-4],[1454,-408,10,-3,5,1,8,2,6,-1,1,-12,-4,-3,-1,-8,-3,3,-7,-7,-2,0,-7,1,-6,8,-1,7,-6,8,0,5,7,-1],[1730,-409,2,-4,8,4,2,-4,0,-5,-3,-4,-7,-8,-5,-4,4,-5,-8,0,-8,-3,-3,-7,-6,-10,-8,-5,-5,-2,-9,0,-6,3,-11,1,-2,3,5,8,13,10,6,2,8,3,8,6,6,5,5,7,4,3,1,5,7,5,2,-4],[1746,-362,7,-10,1,7,4,-3,2,-8,8,-3,6,-1,6,4,5,-1,-2,-9,-3,-6,-8,1,-3,-3,1,-5,-1,-2,-4,-5,-5,-7,-8,-4,-1,3,-4,1,5,8,-3,6,-11,4,1,4,7,3,1,8,0,6,-4,7,0,2,-5,4,-7,9,-5,7,4,0,6,-5,7,-3,3,-9],[1671,-222,-4,-2,-5,3,-7,4,-7,6,-6,7,-2,3,5,0,5,-4,5,-3,3,-3,8,-6,5,-5],[1784,-173,3,-3,-1,-6,-7,-1,-5,1,-1,5,4,3,4,-1,3,2],[-1800,-166,3594,-2,-7,-2,-1,4,5,2,3,0,-3594,3,2,1,-1,-5,-1,-1],[501,-136,1,-12,3,-4,-1,-5,-2,-3,-3,6,-2,-3,2,-8,-1,-4,-3,-2,-1,-9,-4,-11,-5,-14,-6,-19,-4,-14,-4,-11,-8,-3,-9,-4,-6,3,-8,3,-2,5,-1,9,-4,8,0,7,1,8,5,1,0,4,5,7,1,7,-3,4,-2,7,0,9,3,5,1,7,5,0,6,2,4,2,4,0,6,6,8,6,3,5,-1,4,4,-1,5,7,1,6,3,5,3,-5,3,-4,3,-7],[1436,-138,3,-7,7,3,3,-4,5,-4,-1,-4,2,-9,1,-5,3,-1,3,-9,-1,-5,3,-7,11,-5,7,-5,6,-4,-1,-2,6,-7,4,-10,4,2,4,-5,2,2,2,-11,7,-6,5,-4,8,-8,2,-8,1,-5,-1,-7,5,-8,-1,-9,-2,-5,-2,-9,0,-5,-2,-7,-5,-10,-7,-4,-4,-8,-3,-5,-3,-9,-4,-5,-2,-7,-2,-7,1,-3,-6,-4,-11,0,-9,-4,-5,-4,-6,-4,-8,4,-6,2,1,5,-5,-2,-9,-7,-9,3,-5,1,-6,1,-10,3,-6,6,-2,8,-2,5,-5,4,-10,1,3,5,-2,7,-5,-7,-9,-2,6,6,1,6,4,5,-1,7,-8,-9,-6,-3,-4,-8,-8,4,0,6,-6,7,-5,4,2,2,-13,6,-7,0,-10,5,-18,-1,-13,-3,-11,-4,-10,1,-10,-5,-9,-3,-2,-5,-3,-4,-9,0,-6,-1,-9,2,-7,-1,-7,-1,-6,-5,-3,0,-5,-2,-5,-4,-7,1,-7,0,-10,6,-6,2,0,6,5,1,2,2,0,4,1,7,-1,6,-5,10,-2,6,0,5,-4,7,0,3,-4,4,-2,8,-5,8,-2,4,5,-4,-4,9,5,-3,3,-4,0,5,-5,8,-1,3,-2,3,1,6,2,2,1,5,-1,6,4,7,1,-7,4,7,9,3,4,4,8,4,5,1,2,-1,8,3,6,1,2,3,3,0,5,0,11,3,5,5,3,5,5,5,1,4,0,5,7,9,4,-9,5,2,-4,5,3,5,5,-2,1,7,5,5,3,4,5,2,0,3,4,-1,0,2,5,1,5,2,7,-5,6,-6,6,0,6,-1,-2,6,5,8,4,2,-1,3,4,6,6,3,5,-1,9,2,0,5,-8,3,6,2,6,-3,6,-4,8,-2,3,1,6,-3,6,2,4,0,2,1,5,-5,-3,-5,-4,-4,-3,0,1,-4,-3,-5,-4,-5,1,-3,8,-6,8,-3,5,-3,7,-6,3,0,5,-3,2,-3,9,-3,7,3,2,6,2,4,1,6,3,8,-1,4,0,3,-1,6,2,8,1,2,-1,3,2,5,2,6,0,3,4,3,3,-5,1,-6,2,-1,1,-4,3,-5,1,-6,0,-4],[1207,-102,-4,-1,-13,7,9,2,5,-3,4,-3,-1,-2],[1609,-99,-4,0,-6,1,-3,2,1,4,7,-2,3,-2,2,-3],[1617,-96,-2,-2,-7,9,-2,6,3,0,4,-8,4,-5],[1244,-101,-8,-3,-1,2,1,3,4,6,10,4,1,2,8,3,7,0,4,1,3,-1,-3,-3,-11,-4,-8,-3,-7,-7],[1179,-81,4,-3,6,1,2,-4,-11,-2,-7,-1,-6,0,4,5,5,1,3,3],[1229,-81,-1,-6,-15,-2,-14,1,0,4,8,2,6,-3,7,0,9,4],[1599,-83,0,-2,-8,4,-5,3,-4,4,2,1,4,-3,8,-4,3,-3],[1086,-68,19,-1,3,4,18,-4,4,-7,15,-2,12,-6,-11,-4,-11,5,-9,-1,-11,1,-9,2,-12,4,-7,1,-4,-2,-18,4,-2,5,-9,0,7,10,12,-1,8,-3,4,-1,1,-4],[1347,-62,-5,-7,-1,8,2,3,2,4,2,-3,0,-5],[1559,-68,-3,-1,-4,4,-5,6,-2,8,2,1,1,-3,3,-3,4,-6,5,-3,-1,-3],[1520,-55,-5,-1,-2,-2,-5,-3,-6,-2,-5,0,-8,3,-6,3,1,3,9,-2,5,1,2,5,1,0,1,-5,6,0,3,4,5,3,-1,6,6,1,2,-2,0,-6,-3,-6],[1272,-35,-3,-3,-7,2,-2,4,10,1,2,-4],[1305,-31,3,-8,-8,5,-8,0,-6,0,-7,0,2,6,13,0,11,-3],[1531,-45,-3,-3,-2,6,-2,4,-4,3,-6,5,-7,3,2,2,6,-3,3,-2,4,-2,4,-5,4,-3,1,-5],[1341,-12,3,-16,11,-6,8,11,11,6,9,0,9,-4,7,-3,11,-2,17,-7,19,-6,7,-5,5,-5,2,-6,16,-6,3,-5,-9,-1,2,-7,9,-6,6,-11,6,0,0,-4,7,-2,-3,-2,11,-4,-1,-3,-7,-1,-2,3,-9,1,-10,2,-8,6,-5,6,-6,8,-13,5,-8,-3,-6,-3,1,-8,-8,-3,-5,1,-11,1,-9,8,-10,2,-2,-3,-13,0,4,8,7,3,-3,11,-5,8,-19,9,-8,0,-15,10,-3,-5,-4,-1,-2,4,0,4,-8,5,11,3,7,0,-1,3,-15,0,-4,6,-9,2,-4,5,14,2,5,3,16,-4,1,-4],[1252,14,-8,-10,-7,-2,-10,2,-16,0,-9,-2,-2,-7,9,-9,6,4,18,4,0,-5,-5,2,-4,-6,-9,-4,10,-13,-2,-3,9,-12,0,-6,-6,-3,-4,3,5,8,-10,-4,-2,3,1,4,-7,6,1,10,-7,-3,1,-12,0,-14,-6,-2,-4,3,3,9,-2,10,-4,0,-3,7,4,7,1,7,5,16,2,4,9,7,8,-3,12,-1,12,0,10,7,1,-2],[1287,11,-1,-8,-5,1,-1,-7,4,-5,-3,-1,-4,6,-3,13,2,8,3,4,1,-6,6,-1,1,-4],[1058,-59,-11,0,-8,9,-13,8,-4,6,-8,8,-5,7,-8,14,-8,9,-3,8,-4,8,-9,7,-5,8,-8,6,-10,11,-1,5,6,-1,16,-2,9,-9,7,-7,6,-4,9,-11,11,0,8,-7,6,-8,7,-5,-4,-8,6,-4,4,0,1,-7,4,-5,7,-1,5,-7,-2,-12,-1,-16],[1179,18,11,-9,-12,-1,-3,-7,0,-9,-9,-7,-1,-10,-4,-15,-1,3,-11,-4,-4,6,-7,1,-5,3,-12,-4,-4,5,-7,0,-8,1,-1,13,-5,3,-5,8,-1,9,1,9,6,7,7,-3,8,2,2,8,4,2,12,2,7,8,5,6,4,4,9,5,7,7,5,8,4,0,5,-5,1,-4,6,-3,9,-3,-1,-4,-7,0,2,-5,-7,-4,-6,-9,7,-9,-1,-5],[1264,84,1,-6,0,-6,-3,-9,-4,10,-4,-5,3,-8,-3,-4,-12,6,-3,7,3,5,-6,4,-3,-4,-5,1,-7,-6,-2,3,4,8,6,3,6,4,3,-5,8,3,2,5,7,0,-1,8,8,-5,1,-5,1,-4],[812,62,-9,-2,-4,8,-2,14,4,16,7,-5,5,-7,5,-11,-2,-10,-4,-3],[1240,103,-4,-4,-3,-6,-3,-3,-6,7,2,3,2,3,1,6,6,0,-2,-6,8,9,-1,-9],[1185,93,-13,-9,5,7,7,6,6,7,5,10,2,-8,-7,-6,-5,-7],[1219,119,6,-3,6,0,0,-4,-5,-5,-6,-3,0,5,0,5,-1,5],[1255,122,3,-12,-8,3,0,-3,3,-6,-5,-3,0,7,-3,1,-2,6,6,-1,0,4,-6,8,9,-1,3,-3],[1215,131,-2,-9,-5,5,-5,8,9,-1,3,-3],[1213,185,6,-3,3,3,1,-3,-1,-4,3,-7,-2,-8,-6,-4,-2,-8,2,-8,6,-1,4,1,13,-5,-1,-6,3,-2,-1,-5,-8,5,-4,6,-2,-4,-7,6,-9,-2,-5,3,1,4,3,2,-3,3,-1,-4,-5,6,-2,4,0,10,4,-4,1,16,3,9,6,0],[-656,182,-2,-2,-8,0,-6,-1,0,5,1,1,8,0,5,-1,2,-2],[-769,179,-3,-2,-6,2,-5,3,1,3,4,0,2,0,7,-1,5,-2,2,-3,-7,0],[-726,199,9,-2,1,2,8,0,6,-3,2,0,2,-3,6,0,-1,-3,5,0,5,-4,-4,-4,-5,2,-4,0,-4,0,-1,-2,-4,0,-2,2,-3,-1,-4,-7,-3,2,0,2,-7,2,-4,-1,-7,1,-4,-2,-6,3,1,4,10,-2,7,-1,4,3,-5,4,0,4,-6,1,2,3,6,0],[1103,187,-8,-5,-8,3,-1,9,5,4,11,3,6,0,2,-4,-4,-4,-3,-6],[-1555,191,-2,-2,-2,2,0,2,-2,4,1,1,1,2,0,2,0,1,1,-1,4,-1,2,-1,1,-1,3,-4,-4,-3,-3,-1],[-797,228,4,-4,10,1,3,-2,9,-6,6,-5,3,0,6,-2,-1,-3,8,0,7,-4,-1,-2,-7,-2,-6,0,-7,1,-15,-1,7,5,-4,3,-6,0,-4,3,-2,6,-6,0,-9,2,-3,2,-13,2,-4,2,4,2,-10,1,-7,-5,-4,0,-2,-3,-4,-1,-5,1,6,3,2,4,4,2,5,2,8,1,2,1,9,-1,8,0,9,-3],[-775,238,-3,-1,-2,6,-4,3,2,6,3,0,4,-9,0,-5],[1212,228,-5,-8,-5,8,-1,8,6,9,8,8,5,-3,-2,-6,-6,-16],[1346,341,2,-3,-6,-6,-4,3,-5,-2,-3,-6,-6,3,0,5,5,6,6,-2,4,5,7,-3],[346,357,-7,-5,1,-1,0,-1,-10,-4,-5,1,-2,4,4,0,1,0,1,3,8,0,9,3],[237,357,5,-3,8,0,8,0,-1,-2,6,1,-1,-3,-15,-1,0,2,-12,2,2,4],[155,382,-3,-8,1,-3,-2,-5,-8,4,-5,1,-14,5,2,5,11,-1,11,1,7,1],[92,412,6,-7,-1,-13,-5,0,-4,-3,-4,3,0,12,-2,6,5,-1,5,3],[1410,371,-4,-8,2,-5,-5,-7,-13,-4,-18,-1,-14,-11,-7,3,0,8,-18,-2,-11,-5,-12,0,10,-8,-7,-16,-6,-5,-5,4,2,9,-6,3,-4,7,10,3,5,6,10,6,7,6,20,3,11,-2,10,18,7,-5,15,10,5,4,7,12,-2,12,4,6,11,2,5,-14,0,-8,-9,-10,0,-11],[96,422,-4,-8,-4,2,-3,7,2,3,7,4,2,-8],[1439,442,7,-2,7,4,2,-11,-14,-3,-9,-10,-16,7,-5,-11,-11,0,-2,10,5,7,11,1,3,14,3,8,11,-11,8,-3],[-637,465,8,-1,9,0,-5,-4,-4,0,-12,4,-3,3,4,3,3,-5],[-618,491,-5,0,-13,3,-9,5,3,1,13,-3,11,-4,0,-2],[-1235,485,-5,-1,-17,4,-3,4,-8,3,-2,3,-11,2,-3,5,0,3,11,-2,6,-2,9,-1,4,-4,5,-4,10,-4,4,-6],[-561,507,-7,-9,7,3,6,-2,-3,-3,9,-3,4,3,10,-4,-3,-7,7,2,1,-5,4,-7,-5,-8,-4,-1,-7,2,2,8,-2,2,-12,-9,-6,0,7,5,-10,2,-10,0,-20,0,-1,3,6,4,-4,2,8,6,10,16,7,6,8,3,5,0,-2,-3,-5,-6],[-1327,540,10,1,-4,-11,9,-8,-4,0,-6,4,-4,5,-5,3,-1,5,0,3,5,-2],[1436,507,11,-17,-15,3,-6,-14,9,-11,0,-7,-8,6,-6,-7,-2,8,1,10,-1,11,2,7,1,14,-6,9,1,14,9,5,-4,4,5,2,2,-7,4,-10,-1,-9,4,-11],[-68,523,-18,-6,-14,1,8,11,-5,10,14,8,7,4,9,1,10,-6,-5,-7,2,-7,-8,-9],[127,556,-6,-8,-11,6,-1,4,15,3,3,-5],[-1530,571,-10,-4,-5,3,-2,5,9,3,6,2,6,-1,5,-3,-9,-5],[-30,586,-11,-10,10,1,11,0,-2,-8,-9,-9,10,-1,10,-13,7,-1,6,-12,3,-4,12,-2,-1,-6,-6,-3,4,-5,-9,-5,-13,0,-17,-3,-5,2,-6,-5,-9,1,-7,-3,-6,2,15,10,9,2,-16,2,-3,4,11,3,-6,5,2,7,15,-1,2,6,-7,6,-12,2,-3,3,4,4,-3,3,-6,-5,0,10,-6,5,4,10,8,8,8,0,12,0],[-1656,599,-6,-1,-6,1,-7,3,10,2,8,-1,1,-4],[-819,627,-12,-5,-7,0,-2,3,8,4,13,0,0,-2],[-1717,638,6,-2,6,1,8,-3,10,-1,-1,-1,-7,-2,-8,2,-4,2,-9,-1,-2,1,1,4],[-852,657,2,-5,5,2,6,-3,11,-3,12,-3,0,-5,8,1,7,-4,-9,-3,-15,3,-6,4,-10,-5,-14,-5,-4,5,-13,-1,8,5,2,8,3,9,7,0],[-145,665,-2,-7,11,-7,-13,-7,-29,-7,-9,-2,-13,1,-28,4,10,4,-22,5,18,2,0,3,-21,2,6,7,16,1,15,-7,15,6,13,-3,16,5,17,0],[-759,671,-11,0,-2,5,4,5,9,2,8,-3,0,-4,-1,-2,-7,-3],[-1800,690,25,-8,26,-10,-1,-6,7,-3,-3,8,27,-2,20,-9,-10,-5,-16,-1,-1,-9,-4,-2,-9,0,-8,3,-13,3,-2,5,-10,1,-12,-1,-5,3,2,4,-12,-2,5,-5,-6,-4,3600,0,-13,-5,-13,1,9,-5,6,-8,5,-3,1,-4,-3,-3,-18,2,-28,-7,-9,-1,-16,-8,-14,-6,-4,-4,-14,7,-26,-8,-5,4,-9,-5,-14,2,-3,-7,-12,-10,1,-4,11,-2,-1,-14,-10,-1,-4,-8,4,-4,-17,-6,-4,-11,-15,-2,-3,-11,-14,-9,-4,7,-4,15,-6,22,5,14,9,6,0,4,16,3,17,12,18,10,18,8,8,15,-12,-1,-6,-9,-26,-11,-8,13,-26,-4,-25,-16,8,-7,-22,-2,-15,-1,0,7,-15,2,-13,-5,-30,1,-33,-3,-32,-19,-39,-24,16,-1,5,-6,10,-2,6,5,11,-1,14,-11,1,-9,-8,-10,-1,-12,-4,-16,-15,-14,-4,-7,-13,-12,-14,-11,-6,-6,-14,-6,-6,0,-6,5,-14,-7,-1,-4,-4,1,-4,-4,-3,-3,0,-7,-5,-2,-2,-2,-4,-3,-6,-2,-5,-2,0,-5,-1,-1,4,-1,6,-5,8,-12,3,-6,0,-12,-4,-5,-9,-2,-8,-4,-9,-1,-1,5,2,8,-5,10,8,2,-7,8,-5,2,-1,-1,-3,-1,-1,2,-2,0,-3,2,3,4,2,2,-1,1,3,6,-1,2,-6,1,-4,2,-14,-3,-8,-4,-10,-3,5,5,-2,4,8,6,-6,5,-8,-3,-12,-7,-6,-6,-10,-1,-5,-5,6,-6,8,-2,0,-5,8,-2,11,7,9,-4,7,0,1,-6,-14,-2,-5,-6,-9,-5,-5,-7,10,-5,4,-10,6,-9,7,-8,0,-8,-6,-2,2,-6,6,-3,-2,-8,-2,-8,-6,-1,-7,-10,-8,-14,-9,-12,-14,-9,-14,-8,-11,-1,-6,-5,-4,3,-6,-4,-14,-5,-10,-2,-4,-11,-5,0,-3,7,3,4,-14,3,-5,-1,-13,-9,-8,-9,-2,-7,7,-11,10,-13,9,-6,6,-8,4,-19,-1,-17,-8,-7,-12,-6,-8,-9,-12,-9,-4,6,3,7,-8,6,-8,1,-4,6,-5,10,-9,4,-9,0,2,8,-9,0,-1,-11,-5,-15,-3,-8,0,-8,7,0,4,-9,2,-9,5,-5,6,-2,5,-5,3,-1,6,-6,4,-6,0,-7,-1,-5,1,-3,1,-6,4,-3,3,-9,0,-3,-7,-1,-9,8,-12,8,-1,5,-6,6,-1,9,-4,5,1,7,-2,5,-4,3,-2,5,-5,6,-5,5,-2,-6,-2,5,2,7,3,9,-1,8,3,7,-4,6,1,11,-4,5,-3,12,-2,13,-4,8,-7,-5,-11,-7,-6,1,-6,2,3,13,-2,9,-8,12,2,3,-6,2,-7,8,-3,5,-1,5,-2,5,-4,6,-9,0,1,-4,-3,-6,-5,2,-1,-1,-3,1,-4,1,-1,-4,-7,0,-12,-2,0,-8,-5,-5,-14,-7,-12,-12,-7,-6,-10,-7,0,-4,-5,-3,-9,-3,-5,-1,-3,-8,2,-13,1,-8,-4,-9,0,-17,-6,-1,-4,-8,3,-3,-9,-3,-4,-6,-4,-3,-9,9,-5,14,-4,10,-3,5,-5,9,-3,13,-2,6,-9,14,-4,19,-3,13,0,12,-2,10,-14,-6,-7,1,-13,12,4,4,-3,3,-11,9,-8,2,-3,8,-7,7,-19,-2,-16,0,-14,-1,-19,3,-11,2,-11,1,-4,13,-5,1,-8,-1,-10,-5,-12,3,-10,8,-10,3,-6,9,-8,13,-5,-1,-7,3,-3,-4,-6,1,2,-5,-1,-2,3,-7,4,-9,5,-2,2,-4,7,-4,0,-4,-1,-4,1,-3,3,-3,2,-3,1,-2,-1,7,3,5,3,1,3,-3,0,-6,-2,-6,2,-4,2,1,0,-3,8,2,8,0,6,-1,7,7,7,6,7,7,3,3,1,-1,-1,-4,-1,-2,1,-8,4,-7,6,-3,7,-2,6,-1,5,-6,2,-3,4,-2,0,-2,-4,-6,-1,-3,-4,-3,-4,-7,-5,1,-2,-3,-1,-5,1,-6,-1,-2,-5,0,-6,-3,-1,-5,-2,-2,-6,0,-4,-3,0,-4,-5,-3,-6,1,-6,-3,-5,0,-7,-3,-2,-5,0,-3,-10,-4,-16,-5,-9,-7,-5,-1,-3,1,-5,-4,-7,-2,-8,-1,-3,0,-2,-3,-3,0,-1,-3,-5,0,-3,-1,-7,0,-3,6,1,6,-2,3,-2,7,-3,4,2,1,-1,4,1,2,0,4,-1,5,-4,3,0,4,-5,3,-6,9,-3,8,-7,7,-4,1,-7,10,-1,7,1,6,-6,11,-5,4,-5,2,-3,6,0,2,-3,5,-3,2,-3,8,-7,8,-5,7,-5,0,2,5,0,4,2,4,-1,1,-3,-4,-2,-8,-2,-5,-3,-2,-3,4,-5,4,-7,15,-1,-1,4,-11,6,-10,8,-16,4,-5,3,-6,9,-11,-2,-1,0,-7,12,-9,2,-2,3,-10,-2,-2,1,-10,4,-12,4,-2,5,-4,6,-12,3,-9,5,-5,14,-9,5,-6,6,-6,3,-3,5,-3,2,-3,0,-4,-6,-3,4,-2,4,-2,2,-4,4,-5,5,0,10,3,10,1,9,3,5,1,4,2,5,0,4,0,4,2,6,1,4,3,4,0,0,-3,-1,-5,0,-6,-2,-3,-2,-11,-5,-11,-6,-13,-9,-15,-9,-11,-11,-13,-10,-9,-15,-9,-10,-8,-11,-12,-2,-5,-2,-3,-7,-4,-3,-4,-3,-1,-2,-7,-3,-4,-2,-6,-4,-4,-5,-12,1,-6,6,-3,1,-3,-3,-6,1,-3,-1,-5,3,-6,5,-10,3,-2,2,-5,-1,-10,2,-8,0,-16,2,-5,-3,-7,-4,-7,-6,-6,-10,-4,-11,-5,-11,-11,-4,-1,-7,-8,-4,-2,-1,-7,5,-8,2,-5,0,-3,2,0,-1,-10,-1,-4,2,-2,-1,-4,-5,-4,-8,-3,-12,-6,-4,-3,1,-4,2,-1,-1,-5,-2,-8,-1,-8,-3,-5,-7,-5,-2,-1,-4,-5,-3,-5,-5,-7,-12,-11,-7,-6,-7,-4,-11,-4,-5,-1,-1,-2,-6,1,-5,-2,-11,2,-6,-1,-4,0,-11,-4,-8,-1,-6,-4,-5,0,-4,3,-3,1,-5,4,0,-1,-2,2,1,6,-4,7,3,2,0,7,-6,10,-5,8,-8,13,-7,8,-4,7,-2,10,-3,7,-3,15,0,12,-1,6,-4,4,-5,8,-6,12,-2,7,-8,9,-1,8,-1,6,2,9,3,9,1,5,3,9,2,4,6,6,3,5,1,7,0,6,-3,3,-3,6,-2,6,0,2,3,4,-3,10,-2,7,-5,6,1,2,-1,3,-3,8,-8,10,-10,10,-7,9,-6,10,0,3,2,3,3,8,2,7,-2,2,3,11,2,8,-4,6,-5,2,-2,5,-2,1,0,3,-10,-4,-4,1,-4,-3,-8,1,-5,6,-4,7,-7,7,-7,0,-9,0,-8,-2,-8,-2,-16,-6,-6,-3,-9,-3,-9,3,-4,0,-7,2,-6,0,-12,-2,-7,-3,-10,-4,-2,1,-3,0,-10,4,-9,8,-9,5,-6,7,-3,1,-7,4,-5,5,-2,4,-1,7,-5,6,-4,4,-2,1,-3,2,-1,5,-1,2,-3,1,-6,5,-4,0,-2,3,0,2,-3,2,-1,2,-1,8,1,4,-4,8,-5,3,4,2,5,7,2,5,-1,6,3,5,2,9,-2,10,-1,5,1,5,-2,5,-6,4,1,4,0,5,4,3,3,5,0,3,3,7,6,7,3,1,3,6,0,5,4,7,6,3,7,10,5,4,9,1,8,7,5,3,8,8,-2,13,4,8,1,6,6,6,10,5,8,4,7,10,3,7,7,0,6,-5,10,1,10,-2,4,0,10,5,11,2,6,4,10,3,17,2,16,1,5,-2,10,4,10,0,4,-2,7,0,11,5,7,-2,0,-5,8,4,1,-2,-5,-5,0,-5,3,-2,-1,-9,-6,-5,1,-5,6,0,2,-5,4,-2,12,-3,4,1,8,-2,13,-4,5,-9,9,-2,14,-4,11,-5,5,2,5,5,-3,8,3,4,8,5,6,1,14,-2,3,-4,4,0,3,-2,10,-1,3,-3,13,0,10,-3,9,-3,5,-1,8,3,4,3,9,1,7,-2,3,-5,2,4,8,-3,8,0,5,2,3,3,-1,1,3,5,2,7,1,3,4,8,5,7,-1,8,2,4,-3,5,4,4,-6,-1,-9,2,-7,-6,-15,-1,-8,5,-11,1,-2,-4,-7,-2,-10,6,-11,0,-6,10,-7,5,5,8,-6,5,11,9,15,1,4,7,19,-1,12,6,12,3,17,0,17,-7,14,-4,12,2,9,-1,12,5,1,5,-2,6,-6,4,-6,1,-3,3,-13,9,-12,4,-8,5,7,2,8,8,-5,4,14,4,0,3,-9,-2,-8,-1,-6,-3,-10,-1,-8,-3,0,-6,5,-3,10,1,-2,-4,-11,-2,-13,-5,-6,2,2,4,-10,3,1,2,10,4,-3,2,-16,2,0,4,-10,-1,-3,-6,-8,-7,0,-3,-5,-2,-3,1,-2,-12,-6,-4,-3,-7,3,-6,1,-4,9,-3,-2,-2,-12,-1,-4,-3,-8,-5,-4,4,1,2,-7,1,-5,0,-12,-2,7,-6,-5,-1,-6,0,-5,5,-2,-2,3,-6,5,-5,-4,-2,5,-5,5,-3,0,-5,-9,2,3,-5,-6,-1,4,-9,-7,0,-8,4,-4,8,-2,7,-4,5,-5,5,0,3,-2,1,0,2,-6,4,-1,4,1,7,1,3,-1,2,-2,1,-3,3,-5,2,-9,3,-6,4,-9,3,-8,7,2,1,-5,4,0,4,-6,1,-3,-4,-3,3,0,4,2,1,-8,1,-8,-3,1,-5,-1,-3,3,-5,9,-5,5,-8,11,-8,8,0,3,-3,-3,-2,9,-3,7,-3,9,-5,1,-2,-2,-4,-6,5,-8,1,-4,-6,7,-4,-1,-5,-5,-1,-5,-8,-4,-1,0,3,2,6,2,2,-4,5,-3,5,-4,2,-3,4,-6,2,-5,4,-7,1,-8,4,-9,7,-7,5,-3,10,-5,1,-8,4,-5,-2,-6,-4,-4,-1,-9,-6,-19,3,-15,-3,-1,-6,0,-6,-9,-7,-13,-2,-1,-3,-6,-6,-4,-8,4,-6,-6,-4,-2,-7,-7,-2,-7,-7,-13,0,-10,0,-6,-4,-4,-4,-5,1,-3,4,-3,5,-10,2,-4,-3,-5,2,-5,-1,2,8,-1,6,-5,1,-2,3,1,7,4,4,0,4,2,6,0,4,-2,3,0,4,0,7,-4,4,14,7,12,-1,14,0,11,-2,8,1,16,-1,5,6,2,20,-10,11,-8,5,-15,4,-1,7,13,2,17,-3,-3,12,9,-5,23,8,3,8,9,2,8,2,5,3,9,15,14,4,8,0,2,2,8,0,2,-2,7,5,-2,4,-1,6,-4,5,0,10,2,3,2,3,9,1,4,2,8,3,-1,-5,-2,-3,1,-3,5,-1,-2,-4,-3,1,-8,-7,3,-5,0,-4,10,-2,0,-4,11,2,5,3,11,-4,5,-3,7,3,16,4,12,4,10,-2,1,-3,10,0,2,5,14,3,-2,8,0,8,5,6,9,4,8,-8,8,0,2,8,1,6,-3,-1,-7,3,-1,6,13,3,13,1,10,-2,11,1,11,5,-10,5,-18,-1,-18,-3,-16,-3,-6,6,-10,3,2,10,-4,9,4,6,9,6,23,11,7,2,-1,4,-14,5,-17,-3,-10,-7,2,-6,-16,-8,-20,-9,-7,-14,7,-7,10,-5,-9,-11,-11,-3,-4,-17,-5,-9,-12,1,-6,-8,-12,0,-3,9,-8,11,-8,15,-6,6,-20,-12,-13,-2,-14,5,-4,11,-3,23,9,6,27,9,19,10,19,14,24,19,16,8,28,12,22,5,16,-1,15,8,19,0,18,2,31,-7,-13,-3,11,-6,10,3,17,-6,27,-2,38,-12,8,-4,0,-7,-11,-5,-16,-3,-45,8,-7,-2,16,-7,1,-15,13,-3,8,-2,1,4,-6,5,7,3,24,-6,8,3,-6,7,23,10,9,-1,10,-3,5,7,-8,6,5,6,-7,6,28,-4,5,-5,-12,-1,0,-6,7,-3,16,2,2,6,21,5,35,9,8,-1,-10,-6,12,-1,7,3,19,1,15,4,11,-6,12,6,-11,6,6,4,29,-4,14,-3,36,-11,7,5,-10,5,-1,3,-12,1,4,4,-6,8,0,3,18,9,7,9,7,2,27,-2,2,-6,-10,-8,7,-3,3,-7,-2,-14,11,-6,-5,-7,-19,-14,11,-1,4,3,11,3,3,5,9,5,-6,5,4,7,-11,1,-2,5,8,10,-13,8,18,7,-2,7,5,1,5,-6,-4,-10,11,-1,-5,7,17,4,21,0,18,-6,-9,9,-1,10,18,3,24,-1,21,1,-8,6,12,6,11,0,20,5,26,2,3,2,27,1,8,-2,22,5,19,0,2,5,10,4,24,4,17,-3,-14,-3,23,-1,2,-5,10,2,29,0,22,-5,8,-4,-2,-5,-11,-3,-26,-5,-8,-3,12,-2,15,-2,9,2,5,-7,5,3,16,2,32,-2,2,-5,42,-1,1,7,21,-1,16,0,16,-6,5,-6,-6,-4,12,-8,16,-4,10,10,16,-4,17,3,19,-4,7,3,17,-1,-8,9,14,4,90,-6,9,-6,26,-8,40,2,20,-1,8,-4,-1,-8,12,-3,14,2,18,1,18,-2,19,1,18,-9,12,3,-8,7,5,4,31,-3,21,1,29,-5,-3586,-4],[491,413,5,-7,5,-1,3,-2,-8,-1,-2,-8,-2,-4,-3,-2,0,-5,3,-7,9,-2,7,-5,15,-2,15,3,1,2,-2,7,2,11,-8,3,3,7,-7,0,2,9,10,-3,8,4,-7,6,-3,5,-8,-2,-1,-8,-3,7,-1,2,3,4,-2,4,-12,3,-4,9,-6,3,0,3,10,-1,0,7,9,2,8,-1,2,9,-2,7,-10,-1,-8,2,-12,-4,-9,-2,-5,-6,-9,-2,-10,-10,9,-9,-1,-7,11,-12,5,-5],[-956,691,-7,-3,-13,3,-8,-1,-14,4,9,3,7,4,10,-2,6,-2,3,-2,7,-4],[-1800,715,3600,-7,-11,0,-2,3,-3587,4],[-1800,715,1,1,9,0,14,-3,-1,-2,-10,-2,-13,-1,0,7],[-905,695,0,-10,13,8,12,-7,-3,-7,10,-7,10,7,7,9,1,11,14,-1,15,-1,13,-5,1,-5,-8,-6,7,-5,-1,-5,-19,-7,-14,-1,-11,3,-3,-5,-9,-9,-3,-4,-12,-7,-14,-1,-8,-4,-1,-6,-11,-2,-13,-8,-10,-11,-4,-8,-1,-12,15,-1,4,-10,5,-7,14,2,19,-4,10,-4,7,-5,12,-3,11,-4,16,-1,11,-1,-1,-8,3,-10,7,-11,15,-10,8,3,5,11,-5,15,-7,6,16,4,11,7,6,7,-1,7,-7,9,-12,7,12,11,-5,9,-3,15,7,3,17,-3,10,-1,9,2,9,-3,12,-6,3,-4,18,0,0,-9,3,-12,9,-2,7,-6,15,6,10,11,6,4,8,-9,13,-12,11,-12,-4,-7,13,-5,9,-6,16,-3,7,-3,4,-8,7,-2,4,-3,1,-12,-7,-3,-7,-4,-17,-3,-12,-9,-17,-1,-22,2,-15,0,-10,-1,-8,-7,-13,-4,-15,-14,-11,-9,8,2,16,13,21,8,15,1,9,-5,-9,-6,3,-11,3,-8,13,-5,17,2,10,11,0,-7,7,-4,-12,-6,-23,-6,-9,-4,-12,-8,-7,1,-1,9,18,8,-16,0,-11,-2,1,-3,-10,-5,-11,-3,-10,-3,-6,-7,-1,-1,0,-6,3,-5,4,0,-1,3,3,-2,-1,-3,-6,-1,-5,0,-8,-2,-4,0,-6,-1,-8,-3,15,2,3,-2,-14,-3,-7,0,0,2,-3,-3,3,-1,-2,-7,-7,-8,-1,3,-2,0,-3,3,2,-5,2,-2,0,-4,-3,-4,-5,-8,-1,1,3,6,-5,4,-2,8,-1,-4,2,-6,-7,1,7,-3,0,-9,3,-1,1,-3,2,-10,-7,-8,-10,-3,-7,-6,-5,0,-5,-4,-1,-3,-11,-7,-6,-5,-4,-6,-2,-7,2,-7,3,-8,5,-7,0,-5,4,-11,0,-7,0,-4,-3,-6,-3,-1,-5,1,-1,4,-4,3,-5,8,-5,8,-2,4,2,7,-2,5,-8,8,-4,2,-10,-5,-2,1,-5,5,-6,2,-11,-1,-9,1,-8,-1,-4,-1,2,-3,0,-4,2,-2,-2,-1,-4,1,-4,-2,-7,0,-7,6,-9,-1,-7,2,-6,-1,-9,-2,-9,-8,-10,-4,-5,-5,-3,-4,0,-7,1,-5,2,-3,-4,-9,-2,-7,-1,-14,-1,-5,2,-5,3,-5,2,-8,7,-7,2,-6,4,-5,11,-2,4,-5,9,3,7,1,8,2,6,2,6,4,3,6,0,8,2,3,7,3,11,2,8,0,6,0,3,-2,0,-5,-6,-5,-2,-7,2,-1,-2,-5,-2,-7,-3,2,-2,0,0,-1,2,-1,0,-2,-2,-5,1,-1,-1,-4,1,-1,-2,-5,-2,-2,-1,-1,-2,-3,3,-2,1,2,3,-2,1,0,2,2,3,0,1,-1,1,0,5,0,5,0,3,1,1,1,3,0,3,-1,2,0,2,1,5,-1,1,-1,3,-2,3,-2,4,-1,3,-3,-1,-1,-1,-2,1,-4,-2,-3,-1,-4,-1,-5,1,-2,0,-5,-1,-1,-1,-4,0,-3,-2,-2,1,-3,1,-2,3,-5,4,-4,5,-4,3,-4,0,-2,4,0,1,0,3,-2,5,1,4,2,6,2,3,3,6,0,-1,-1,6,-1,4,-2,4,-3,3,-2,6,-1,7,7,4,1,0,4,2,8,6,5,6,0,1,2,8,-1,8,5,4,3,4,4,4,0,3,-3,-2,-3,-1,-3,-5,-1,3,-4,0,-6,-5,-5,4,-8,4,0,3,8,-4,3,0,8,12,4,-1,4,4,4,3,-7,7,-1,7,-5,0,-3,9,-1,11,1,5,-4,8,-1,6,3,0,2,12,1,12,0,-8,-3,3,-5,8,0,8,-5,1,-8,5,0,4,-2,7,-4,6,-7,0,-5,4,0,6,-5,4,-3,12,-2,1,2,8,0,10,-2,4,-2,7,-2,11,-8,1,-4,4,0,2,-6,6,-17,5,-2,1,-7,-8,-8,3,-3,18,-1,0,-10,8,6,12,-3,17,-7,5,-5,-2,-6,12,3,19,-5,15,0,15,-8,13,-11,7,-3,9,0,4,-4,3,-12,2,-6,-4,-17,-5,-6,-14,-14,-7,-12,-7,-8,-3,-1,-3,-7,1,-19,-3,-15,-1,-7,-3,-4,-2,-13,-10,-13,-1,-10,-9,-5,-2,-6,-11,0,-15,-4,-8,-4,-11,-3,-11,-8,-9,-10,-1,-7,1,-6,-2,-10,-2,-5,-7,-5,-11,-18,-9,-8,-7,-4,-4,-10,-7,-6,-4,-6,-11,-6,-8,2,-5,-1,-9,5,-7,-1,-6,6,-1,-5,13,-9,-2,-7,7,-4,-1,-5,-9,-13,-15,-5,-20,-2,-11,1,2,-6,-2,-8,2,-5,-6,-3,-11,-2,-9,4,-4,-3,1,-10,7,-3,5,4,3,-6,-9,-3,-8,-6,-1,-10,-3,-5,-9,0,-8,-6,-3,-7,10,-7,10,-2,-4,-9,-12,-6,-6,-12,-9,-4,-4,-4,3,-11,6,-6,-4,1,-9,0,-4,-2,-9,-4,-2,-9,-4,-1,-12,4,-11,7,-12,5,-4,7,3,6,-5,6,-1,17,4,10,11,8,-15,3,9,8,3,17,12,-4,5,21,-7,3,-3,-13,-6,2,3,14,3,19,5,6,-3,10,-1,11,4,1,6,16,7,16,5,15,-3,15,3,8,-1,12,6,13,2,19,3,21,3,22,-1,16,-2,15,-10,5,-1,4,-19,10,-18,11,-8,7,-4,8,1,3,-8,13,-10,18,-9,20,-4,5,-4,7,-7,7,-8,4,4,4,-5,10,3,7,8,6,5,7,-2,5,-4,-5,-6,5,2,2,-1,9,3,2,2,6,4,7,-1,4,6,2,6,4,-1,3,4,1,-1,5,3,3,5,1,4,6,4,5,-4,3,2,6,-2,9,2,2,-2,9,-4,5,-3,3,-2,6,2,2,-2,1,-2,3,-5,3,-5,-1,-2,-3,-4,-3,-2,0,-1,-2,5,-6,-3,-1,-1,-1,-5,-1,-2,6,-1,-2,-3,1,-2,4,-4,1,-3,1,-4,0,0,-2,-2,1,-5,2,-2,3,1,1,0,3,-3,2,-4,2,-3,1,-1,3,-3,2,1,-3,-2,-2,-2,2,-4,1,-1,2,0,3,1,4,-2,1,2,2,-4,3,-4,4,-2,3,-5,4,-5,4,1,2,2,-2,1,1,-2,3,-3,1,-1,-3,-6,1,-3,1,-5,2,-5,0,-3,2,-5,2,-6,0,-5,2,-5,4,-12,11,-5,3,-8,3,-6,-1,-8,-3,-5,-1,-7,2,-7,2,-9,5,-8,1,-11,5,-9,4,-2,3,-6,1,-10,3,-4,4,-11,6,-5,6,-2,5,3,1,-1,3,2,3,0,3,-3,5,-1,4,-3,5,-9,10,-10,7,-5,7,-9,4,-1,2,1,6,-5,3,-6,5,-2,7,-6,0,-6,6,-4,5,-1,3,-5,7,-4,8,1,4,-8,4,-3,-1,-6,3,-1,-4,1,-5,1,-7,4,-4,7,-7,2,-3,1,0,2,-4,1,0,2,-6,3,-3,3,-3,6,-5,3,-10,3,-4,3,-5,0,-5,5,0,4,-5,4,-4,0,-2,-5,-4,-1,0,-3,6,-7,6,-7,5,-5,2,0,8,-1,5,-5,3,-7,5,-1,-2,-2,3,-7,2,-6,6,1,1,4,-1,4,4,0,5,-7,7,-6,3,-4,6,-4,6,-4,8,-4,9,-2,5,-6,6,-5,1,-1,3,-6,1,-3,2,-10,1,-2,2,-1,6,-10,10,-8,14,0,2,-5,3,-7,9,-2,8,-5,5,2,8,0,9,-3,8,4,9,2,18,-2,14,-3,8,-3,5,1,2,15,-4,5,-9,3,3,-2,8,-3,8,-2,0,-19,10,-7,4,-18,4,-6,9,2,6,-13,5,-2,8,-12,7,0,5,-6,4,-9,3,-2,9,-13,8,-6,9,-9,1,-16,0,-12,3,-21,10,-9,2,-18,4,-14,-1,-19,5,-12,4,-11,-2,2,-7,-6,-1,-11,-2,-9,-3,-11,-2,-2,5,5,10,11,3,-3,3,-13,-6,-7,-6,-14,-7,7,-5,-9,-8,-11,-4,-10,-3,-3,-4,-15,-5,-3,-5,-12,-4,-7,0,-9,-2,-10,-4,-9,-3,-17,-3,-1,2,11,4,9,3,11,6,12,1,5,4,14,6,2,2,8,4,1,7,6,6,-12,-3,-3,2,-6,-4,-6,5,-3,-3,-4,5,-10,-4,-6,0,-1,6,2,3,-6,4,-13,-2,-9,5,-6,2,-1,6,-7,4,4,6,8,5,3,5,8,1,7,-1,8,4,8,0,7,3,-2,4,-5,2,7,4,-6,0,-11,-2,-3,-3,-7,3,-15,-2,-14,3,-4,4,-13,6,14,4,22,5,8,0,-1,-5,21,0,-8,6,-12,4,-7,5,-10,4,-14,4,6,5,18,0,12,5,3,5,10,4,10,1,19,5,9,-1,15,6,15,-3,8,-4,4,2,17,-1,-1,-2,16,-2,10,1,21,-3,19,-1,8,-1,13,2,15,-3,11,-2,19,-2,16,-5,10,-1,9,4,12,3,15,-1,15,4,16,3,7,-4,7,2,3,5,7,-1,16,-9,14,7,1,-8,12,2,4,3,12,-1,16,-4,23,-4,14,-2,10,1,13,-5,-14,-5,18,-2,27,1,9,2,10,-6,11,5,-10,4,6,4,12,0,9,1,8,-2,10,-6,11,1,17,-5,16,2,15,0,-2,6,9,2,16,-4,0,-9,6,8,8,0,5,10,-11,6,-12,4,1,11,12,7,13,-1,10,-5,14,-11,-9,-5,19,-2],[-1142,731,-5,-4,23,3,13,-5,12,5,9,-4,8,-9,5,4,-7,10,9,1,10,-1,11,-4,6,-10,3,-7,17,-5,18,-5,-1,-4,-16,-1,6,-4,-3,-3,-18,1,-18,3,-11,-1,-19,-3,-30,-2,-13,-1,-6,5,-13,3,-9,-1,-12,8,6,1,16,1,14,0,13,2,-19,2,-22,-1,-14,0,-5,4,23,4,-16,0,-17,3,8,7,7,4,27,6,10,-2],[-1045,734,-9,-6,-15,7,3,1,13,0,8,-2],[-763,731,0,-3,-10,1,-11,0,-11,-2,-3,1,-11,5,1,4,4,1,23,-1,18,-6],[-866,732,8,-7,9,8,26,5,17,-11,-2,-6,20,3,10,4,22,-6,14,-4,1,-5,19,3,10,-7,24,-4,9,-4,9,-9,-18,-5,23,-6,16,-3,15,-9,15,0,-3,-7,-17,-12,-12,4,-16,10,-13,-1,-1,-6,10,-6,14,-5,4,-2,6,-10,-3,-7,-13,2,-25,8,14,-8,11,-6,1,-4,-27,4,-21,6,-12,5,3,3,-15,5,-14,5,0,-3,-29,-2,-9,4,7,7,19,0,20,2,-3,3,4,5,12,10,-2,4,-4,4,-15,5,-21,3,7,2,-11,7,-9,0,-8,4,-5,-3,-18,-2,-36,3,-22,3,-16,1,-8,4,10,4,-14,0,-3,10,8,9,10,4,26,3,-8,-6],[-1004,738,12,-2,18,2,3,-3,-10,-5,16,-4,-2,-9,-17,-4,-9,1,-7,3,-25,8,0,3,21,-1,-11,7,11,4],[1436,732,-15,0,-21,1,-1,1,9,4,13,1,14,-4,1,-3],[-932,728,-11,-8,-11,1,-6,8,0,5,5,5,10,2,21,0,19,-2,-15,-9,-12,-2],[-1205,714,-26,-5,-5,4,-23,6,3,3,8,8,9,7,-10,6,34,1,14,-2,25,0,10,-3,11,-4,-13,-3,-24,-7,-13,-7,0,-4],[1507,751,-11,-4,-16,1,-19,4,3,3,18,-2,25,-2],[-936,750,-6,-4,-14,1,-12,2,5,5,14,2,9,-3,4,-3],[1451,756,-8,-8,-37,0,-16,-2,-20,7,5,6,13,2,27,0,36,-5],[-985,767,8,-4,0,-6,-5,-7,-16,-1,-11,2,0,5,-16,0,-1,7,11,0,15,3,14,0,1,1],[-1082,762,4,-4,9,2,10,0,2,-5,-6,-5,-34,-1,-25,-5,-15,0,-2,3,21,5,-45,-2,-14,2,14,10,9,3,28,-4,18,-6,17,0,-14,9,9,4,10,-1,4,-5],[575,707,-6,-1,-32,2,-3,4,-18,3,-1,5,10,2,-1,6,20,8,-9,2,24,8,-3,5,23,5,33,7,33,1,17,4,20,1,7,-4,-7,-3,-36,-5,-30,-4,-31,-10,-15,-10,-16,-9,2,-9,19,-8],[-947,771,11,-3,20,0,9,-3,-3,-4,12,-3,6,-2,14,0,14,-1,16,2,20,1,17,-1,10,-4,3,-4,-7,-2,-14,-3,-13,2,-29,-2,-20,0,-17,1,-26,3,-4,6,-1,5,-10,4,-21,1,-11,4,4,4,20,-1],[-1162,776,-1,-7,-8,-4,-9,0,-19,-4,-16,-2,-14,2,17,8,21,6,15,0,14,1],[-938,775,-5,0,-19,1,-2,2,20,0,7,-2,-1,-1],[-1102,777,-19,-3,-14,3,8,4,14,1,14,-2,-3,-3],[247,779,-22,-5,-18,3,7,2,-6,4,21,2,4,-4,14,-2],[-1097,786,-12,-2,-16,0,0,2,10,3,5,-1,13,-2],[-958,781,-15,-3,-8,3,-5,4,0,4,13,-1,5,0,12,-4,-2,-3],[-1001,783,4,-4,-16,1,-16,3,-23,1,10,3,-12,2,-1,4,20,-1,27,-4,7,-5],[1051,783,-57,-4,19,13,8,1,7,0,26,-6,-3,-4],[183,797,32,-7,-25,-4,-5,-8,-9,-2,-5,-8,-12,0,-21,6,9,3,-15,3,-20,9,-8,8,28,3,5,-3,14,0,4,3,15,1,13,-4],[254,804,20,-3,-15,-6,-29,-1,-29,2,-2,2,-14,1,-11,4,31,3,14,-2,10,3,25,-3],[511,805,-13,-1,-9,-1,-1,-1,-12,-2,-11,2,6,4,-23,0,20,2,15,0,2,-3,6,3,9,1,15,-2,-4,-2],[999,789,-21,-1,-28,2,-17,4,-8,7,-13,2,26,7,21,3,20,-6,23,-9,-3,-9],[-870,797,12,-4,-14,-3,-18,-7,-18,-1,-21,1,-11,5,1,3,8,3,-19,0,-11,3,-6,5,7,4,7,3,10,1,-4,2,23,1,13,-6,17,-2,16,-2,8,-6],[-685,831,27,-1,21,-1,18,-3,0,-2,-24,-5,-25,-2,-9,-2,22,0,-23,-6,-17,-3,-17,-8,-20,-2,-7,-2,-30,-1,14,-1,-7,-2,8,-5,-9,-3,-16,-3,-5,-4,-14,-3,2,-2,17,0,0,-2,-27,-6,-26,3,-29,-2,-15,1,-19,1,-1,5,18,2,-5,7,7,1,26,-5,-13,7,-17,2,8,4,18,2,3,3,-14,4,-4,6,27,-1,8,-1,16,4,-23,1,-35,-1,-18,4,-8,4,-12,3,-2,3,15,2,12,0,19,2,15,4,12,-1,11,-3,8,6,13,1,18,1,30,1,6,-1,29,1,21,0,22,-1],[-271,835,63,-8,-19,-4,-38,0,-54,-1,5,-2,35,1,31,-3,19,3,8,-4,-11,-5,26,3,48,4,30,-2,6,-4,-41,-7,-5,-3,-32,-1,23,-1,-12,-7,-8,-6,0,-12,12,-6,-15,-1,-17,-3,19,-5,2,-9,-11,0,13,-9,-22,-1,12,-4,-4,-3,-14,-2,-14,0,13,-7,0,-4,-20,4,-5,-3,14,-2,13,-6,3,-8,-17,-2,-8,4,-12,5,3,-6,-12,-6,27,0,14,-1,-27,-8,-27,-8,-30,-4,-11,0,-10,-4,-14,-10,-22,-7,-6,-1,-14,-2,-14,-2,-9,-7,0,-7,-5,-6,-16,-8,4,-8,-5,-8,-5,-10,-14,-1,-15,9,-20,0,-9,5,-7,10,-17,12,-5,7,-2,9,-14,9,4,7,-7,4,10,12,15,3,4,4,2,8,-11,-3,-6,-2,-9,-1,-12,3,-1,7,4,5,10,0,20,-2,-17,6,-9,3,-10,-1,-8,3,11,9,-6,4,-8,7,-12,10,-13,4,0,4,-27,6,-21,1,-27,-1,-24,0,-12,3,-17,6,26,3,20,1,-42,2,-23,4,1,4,38,5,37,5,4,4,-27,3,9,4,34,7,15,1,-4,5,23,2,31,2,31,0,11,-3,26,5,24,-3,14,-1,21,-3,-24,5,1,4,34,6,35,0,13,3,35,1,80,-1]];
+var DARK='#1b2738',IVORY='#eee5d2',icoN=0;
+/* disegno del disco com'è nel momento migliore, calcolato e non simbolico */
+function eIcon(e,big){
+  var id='ei'+(++icoN),R,s='<svg viewBox="-32 -32 64 64" aria-hidden="true">',i;
+  if(isSun(e)){var v=e._v||(e._v=ECL.sunView(e.max.t,S.lat,S.lon));R=big?17:19;
+    if(big)for(i=0;i<72;i++){var t=i*5*RAD,r2=i%6===0?30:i%2?24:26.5;s+='<path d="M'+(21.500*Math.sin(t)).toFixed(2)+' '+(-21.500*Math.cos(t)).toFixed(2)+'L'+(r2*Math.sin(t)).toFixed(2)+' '+(-r2*Math.cos(t)).toFixed(2)+'" stroke="#dba93a" stroke-width=".35"/>'}
+    s+='<circle r="'+R+'" fill="#dba93a"/>';if(big)for(i=1;i<6;i++)s+='<circle r="'+(R*i/6).toFixed(2)+'" fill="none" stroke="#a87714" stroke-width=".22"/>';
+    s+='<clipPath id="'+id+'"><circle r="'+(big?20:R+0.6)+'"/></clipPath><circle cx="'+(v.x*R).toFixed(2)+'" cy="'+(-v.y*R).toFixed(2)+'" r="'+(v.k*R).toFixed(2)+'" fill="'+DARK+'" stroke="#8792a3" stroke-width="'+(big?.35:.7)+'"'+(big?'':' clip-path="url(#'+id+')"')+'/>';
+    if(!big)s+='<circle r="'+R+'" fill="none" stroke="#dba93a" stroke-width=".9"/>';
+  }else{var m=e._v||(e._v=ECL.moonView(e.max.t));R=big?20:19;
+    if(big)for(i=0;i<72;i++){var t3=i*5*RAD;s+='<path d="M'+(24*Math.sin(t3)).toFixed(2)+' '+(-24*Math.cos(t3)).toFixed(2)+'L'+((i%6?26:29)*Math.sin(t3)).toFixed(2)+' '+(-(i%6?26:29)*Math.cos(t3)).toFixed(2)+'" stroke="#8792a3" stroke-width=".35"/>'}
+    s+='<clipPath id="'+id+'"><circle r="'+R+'"/></clipPath><circle r="'+R+'" fill="#efe5cd"/><g clip-path="url(#'+id+')"><circle cx="'+(-m.x*R).toFixed(2)+'" cy="'+(m.y*R).toFixed(2)+'" r="'+(m.pen*R).toFixed(2)+'" fill="#5a4a48" opacity=".3"/><circle cx="'+(-m.x*R).toFixed(2)+'" cy="'+(m.y*R).toFixed(2)+'" r="'+(m.umbra*R).toFixed(2)+'" fill="#8c3f25" opacity=".93"/><g fill="none" stroke="#3a2c22" stroke-width=".4" opacity=".45"><circle cx="-6" cy="-6" r="5"/><circle cx="6" cy="-3" r="3.500"/><circle cx="-3" cy="8" r="3"/><circle cx="8" cy="8" r="2"/></g></g><circle r="'+R+'" fill="none" stroke="#efe5cd" stroke-width=".6"/>'}
+  return s+'</svg>';
+}
+function countHtml(e){
+  var d=e.visBegin-Date.now();if(d<=0)return Date.now()<=e.visEnd?'<span>adesso<i>eclissi in corso</i></span>':'';
+  var m=Math.floor(d/6e4),D=Math.floor(m/1440),h=Math.floor(m/60)%24;return '<span>'+D.toLocaleString('it-IT')+'<i>'+(D===1?'giorno':'giorni')+'</i></span><span>'+h+'<i>'+(h===1?'ora':'ore')+'</i></span><span>'+(m%60)+'<i>min</i></span>';
+}
+setInterval(function(){[].forEach.call(document.querySelectorAll('[data-count]'),function(x){var e=findEcl(x.getAttribute('data-count'));if(e)x.innerHTML=countHtml(e)})},20000);
+function eSpan(e){return isSun(e)?[e.begin,e.end]:[e.phases.p1,e.phases.p4]}
+var FIG={t:0,id:''};
+function moonDisc(g,x,y,R,v,al){
+  g.save();g.globalAlpha=al==null?1:al;g.beginPath();g.arc(x,y,R,0,7);g.fillStyle='#efe5cd';g.fill();g.clip();
+  g.fillStyle='rgba(70,56,56,.32)';g.beginPath();g.arc(x-v.x*R,y+v.y*R,v.pen*R,0,7);g.fill();
+  g.fillStyle='rgba(140,63,37,.93)';g.beginPath();g.arc(x-v.x*R,y+v.y*R,v.umbra*R,0,7);g.fill();g.restore();
+}
+function sunDisc(g,x,y,R,v,out){
+  g.fillStyle='#dba93a';g.beginPath();g.arc(x,y,R,0,7);g.fill();
+  if(R>40){g.strokeStyle='rgba(138,90,16,.5)';g.lineWidth=0.7;for(var i=1;i<9;i++){g.beginPath();g.arc(x,y,R*i/9,0,7);g.stroke()}}
+  g.save();if(!out){g.beginPath();g.arc(x,y,R+0.8,0,7);g.clip()}
+  g.fillStyle=DARK;g.beginPath();g.arc(x+v.x*R,y-v.y*R,v.k*R,0,7);g.fill();if(out){g.strokeStyle=IVORY;g.lineWidth=1;g.stroke()}g.restore();
+  if(!out){g.strokeStyle='#dba93a';g.lineWidth=1;g.beginPath();g.arc(x,y,R,0,7);g.stroke()}
+}
+function drawEclCanvases(){
+  if(tab()!=='ecl'||isFull()||EC.view==='list')return;var e=findEcl(EC.view);if(!e||!$('eFig'))return;
+  drawEFig(e);drawERow(e);drawGlobe(e);if(EC.res&&EC.res.out)drawEMap();
+}
+function drawEFig(e){
+  var c=prep('eFig');if(!c)return;var g=c.g,w=c.w,h=c.h,cx=w/2,cy=h/2,i,sp=eSpan(e),t=FIG.t,v;
+  g.font='400 12px '+MONO;g.textAlign='center';g.textBaseline='middle';
+  if(isSun(e)){
+    var R=Math.min(w*0.2,h*0.235);v=ECL.sunView(t,S.lat,S.lon);
+    g.strokeStyle='#46536a';g.lineWidth=1;g.beginPath();g.moveTo(cx,6);g.lineTo(cx,h-6);g.moveTo(6,cy);g.lineTo(w-6,cy);g.stroke();
+    /* percorso del centro della Luna */
+    g.strokeStyle='#9db4c0';g.setLineDash([2,4]);g.beginPath();for(i=0;i<=40;i++){var u=ECL.sunView(sp[0]+(sp[1]-sp[0])*i/40,S.lat,S.lon);if(i)g.lineTo(cx+u.x*R,cy-u.y*R);else g.moveTo(cx+u.x*R,cy-u.y*R)}g.stroke();g.setLineDash([]);
+    if(v.obsc>0.9985){for(i=0;i<120;i++){var an=i*3*RAD,l=R*(1.18+0.42*Math.abs(Math.sin(i*1.7)*Math.cos(i*0.61)));g.strokeStyle='rgba(238,229,210,.55)';g.beginPath();g.moveTo(cx+R*1.05*Math.cos(an),cy+R*1.05*Math.sin(an));g.lineTo(cx+l*Math.cos(an),cy+l*Math.sin(an));g.stroke()}}
+    sunDisc(g,cx,cy,R,v,true);
+    [[sp[0],'inizio'],[sp[1],'fine']].forEach(function(k){var u=ECL.sunView(k[0],S.lat,S.lon),x=cx+u.x*R,y=cy-u.y*R;g.strokeStyle='rgba(157,180,192,.7)';g.beginPath();g.arc(x,y,u.k*R,0,7);g.stroke();
+      if(Math.hypot(v.x-u.x,v.y-u.y)>0.75){g.fillStyle=DARK;g.fillRect(x-23,y-15,46,31);g.fillStyle='#b3bac2';g.fillText(k[1],x,y-7);g.fillText(tHM(k[0]),x,y+8)}});
+    /* orizzonte, se è dentro la figura */
+    var hy=cy+ECL.bodyAt('sun',t,S.lat,S.lon,0).alt/v.R*R;if(hy<h-2){hy=Math.max(26,hy);g.fillStyle='rgba(44,64,52,.8)';g.fillRect(0,hy,w,h);g.fillStyle=IVORY;g.fillRect(0,hy,w,1);if(hy<h-16){g.textAlign='right';g.fillText('orizzonte',w-4,hy+12)}}
+    g.fillStyle='#b3bac2';g.textAlign='left';g.fillText('zenit ↑',2,10);
+  }else{
+    v=ECL.moonView(t);var A0=ECL.moonView(sp[0]),B0=ECL.moonView(sp[1]),K=Math.min((w/2-3)/(Math.max(Math.abs(A0.x),Math.abs(B0.x))+1),h/2/(v.pen+0.25));
+    g.fillStyle='rgba(157,180,192,.10)';g.strokeStyle='#66748a';g.lineWidth=1;g.beginPath();g.arc(cx,cy,v.pen*K,0,7);g.fill();g.setLineDash([2,4]);g.stroke();g.setLineDash([]);
+    for(i=1;i<=7;i++){g.strokeStyle='rgba(201,116,58,'+(0.16+i*0.05)+')';g.beginPath();g.arc(cx,cy,v.umbra*K*i/7,0,7);g.stroke()}
+    g.fillStyle='rgba(140,63,37,.34)';g.beginPath();g.arc(cx,cy,v.umbra*K,0,7);g.fill();
+    g.strokeStyle='#46536a';g.beginPath();g.moveTo(cx,4);g.lineTo(cx,h-4);g.moveTo(4,cy);g.lineTo(w-4,cy);g.stroke();
+    var a=ECL.moonView(sp[0]),b=ECL.moonView(sp[1]);g.strokeStyle='#9db4c0';g.beginPath();g.moveTo(cx+a.x*K,cy-a.y*K);g.lineTo(cx+b.x*K,cy-b.y*K);g.stroke();
+    var px=-(b.y-a.y),py=-(b.x-a.x),pl=Math.hypot(px,py)||1;px/=pl;py/=pl;if(py>0){px=-px;py=-py}
+    var ph=e.phases,ev=[ph.p1,ph.u1,ph.u2,ph.u3,ph.u4,ph.p4].filter(function(x){return x!=null});if(ph.u2==null)ev.splice(ev.length/2,0,e.peak);
+    ev.forEach(function(q,n){var u=ECL.moonView(q),x=cx+u.x*K,y=cy-u.y*K,sd=n%2?-1:1;g.strokeStyle='rgba(238,229,210,.75)';g.beginPath();g.arc(x,y,K,0,7);g.stroke();
+      g.fillStyle=IVORY;g.textAlign=x<26?'left':x>w-26?'right':'center';g.fillText(tHM(q),x<26?2:x>w-26?w-2:x+px*sd*(K+11),y+py*sd*(K+11))});
+    moonDisc(g,cx+v.x*K,cy-v.y*K,K,v);g.strokeStyle='#dba93a';g.lineWidth=1.6;g.beginPath();g.arc(cx+v.x*K,cy-v.y*K,K+1.5,0,7);g.stroke();
+    g.fillStyle='#b3bac2';g.font='italic 400 14px '+SERIF;g.textAlign='center';g.fillText('penombra',cx,cy+(v.pen+v.umbra)/2*K+K*0.55);g.fillStyle='#eba36f';g.fillText('ombra della Terra',cx,cy+v.umbra*K-11);
+    g.fillStyle='#b3bac2';g.font='400 12px '+MONO;g.textAlign='left';g.fillText('nord ↑',cx+7,10);
+  }
+  var p=ECL.bodyAt(e.body,t,S.lat,S.lon,0),nm=isSun(e)?'Sole':'Luna',cov=v.obsc;
+  $('eT').textContent=tHM(t);
+  $('eI').innerHTML=(isSun(e)?'coperto '+(cov>0&&cov<0.01?'meno dell’1':Math.round(cov*100))+'% del Sole':cov>0?'in ombra '+Math.round(cov*100)+'% della Luna':v.d<v.pen+1?'Luna nella penombra':'Luna fuori dall’ombra')+'<br>'+(Math.abs(p.alt)<0.3?nm+' sull’orizzonte verso '+dir16(p.az):p.alt>0?nm+(isSun(e)?' alto ':' alta ')+num(p.alt,1)+'° verso '+dir16(p.az):nm+' sotto l’orizzonte');
+}
+function drawERow(e){
+  var c=prep('eRow');if(!c)return;var g=c.g,w=c.w,R=Math.min(25,w/13),B=isSun(e),a=B?e.begin:(e.phases.u1||e.phases.p1),b=B?e.end:(e.phases.u4||e.phases.p4),L=[a,(a+e.peak)/2,e.peak,(e.peak+b)/2,b],y=30;
+  g.strokeStyle='#46536a';g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();
+  L.forEach(function(t,i){var x=w*(i+0.5)/5,p=ECL.bodyAt(e.body,t,S.lat,S.lon,0),up=p.alt>0;g.fillStyle=DARK;g.fillRect(x-R-4,y-1,2*R+8,2);
+    if(B)sunDisc(g,x,y,R,ECL.sunView(t,S.lat,S.lon),false);else moonDisc(g,x,y,R,ECL.moonView(t));
+    if(!up){g.fillStyle='rgba(27,39,56,.66)';g.beginPath();g.arc(x,y,R+1.5,0,7);g.fill()}
+    g.textAlign='center';g.textBaseline='alphabetic';g.font='400 13px '+MONO;g.fillStyle=i===2?'#dba93a':IVORY;g.fillText(tHM(t),x,72);g.font='400 12px '+MONO;g.fillStyle='#b3bac2';g.fillText(up?Math.round(p.alt)+'° '+compass(p.az):'sotto',x,88)});
+}
+/* globo centrato sul luogo: dove si vede l'eclissi */
+function globeField(e){
+  var key=S.lat.toFixed(2)+','+S.lon.toFixed(2);if(e._g&&e._g.key===key)return e._g;
+  var n=112,f=new Float32Array(n*n).fill(NaN),B=isSun(e),E=[],t,i,j,f0=S.lat*RAD,o={key:key,n:n,f:f,line:[]};
+  if(B)for(t=e.peak-4*36e5;t<=e.peak+4*36e5;t+=36e4)E.push(ECL.earthFixed(t));
+  else{var a=e.phases.u1||e.phases.p1,b=e.phases.u4||e.phases.p4;for(i=0;i<=20;i++)E.push(ECL.earthFixed(a+(b-a)*i/20))}
+  for(j=0;j<n;j++)for(i=0;i<n;i++){
+    var x=(i/(n-1)*2-1)*1.02,y=(1-j/(n-1)*2)*1.02,r=Math.hypot(x,y);if(r>=0.999)continue;
+    var c=Math.asin(r),la=r<1e-9?S.lat:Math.asin(Math.cos(c)*Math.sin(f0)+y*Math.sin(c)*Math.cos(f0)/r)/RAD,lo=S.lon+Math.atan2(x*Math.sin(c),r*Math.cos(f0)*Math.cos(c)-y*Math.sin(f0)*Math.sin(c))/RAD,s=ECL.site(la,lo),v=0;
+    for(var k=0;k<E.length;k++){if(B){var q=ECL.siteObsc(s,E[k]);if(q>v)v=q}else if(ECL.siteMoonUp(s,E[k]))v+=1/E.length}
+    f[j*n+i]=v;
+  }
+  if(B&&e.global!=='partial')for(t=e.peak-4*36e5;t<=e.peak+4*36e5;t+=6e4){var ap=ECL.axisPoint(ECL.earthFixed(t));if(ap)o.line.push(ap)}
+  return e._g=o;
+}
+function drawGlobe(e){
+  var c=prep('eGlobe');if(!c)return;var g=c.g,w=c.w,cx=w/2,cy=w/2,R=w/2-6,F=globeField(e),n=F.n,B=isSun(e),i,j,f0=S.lat*RAD,l0=S.lon*RAD;
+  function O(la,lo){var a=la*RAD,b=lo*RAD-l0,cc=Math.sin(f0)*Math.sin(a)+Math.cos(f0)*Math.cos(a)*Math.cos(b);return cc<0?null:[cx+R*Math.cos(a)*Math.sin(b),cy-R*(Math.cos(f0)*Math.sin(a)-Math.sin(f0)*Math.cos(a)*Math.cos(b))]}
+  function line(pts){var on=false;g.beginPath();pts.forEach(function(p){var q=O(p[0],p[1]);if(!q){on=false;return}if(on)g.lineTo(q[0],q[1]);else g.moveTo(q[0],q[1]);on=true});g.stroke()}
+  g.fillStyle='#223047';g.beginPath();g.arc(cx,cy,R,0,7);g.fill();g.save();g.clip();
+  var oc=document.createElement('canvas');oc.width=oc.height=n;var og=oc.getContext('2d'),im=og.createImageData(n,n);
+  for(i=0;i<n*n;i++){var v=F.f[i];if(v!==v){v=0}im.data[i*4]=B?219:238;im.data[i*4+1]=B?169:229;im.data[i*4+2]=B?58:210;im.data[i*4+3]=B?v*165:v*95}
+  og.putImageData(im,0,0);var D=2*R*1.02;g.drawImage(oc,cx-R*1.02,cy-R*1.02,D,D);
+  g.strokeStyle='rgba(157,180,192,.22)';g.lineWidth=0.8;for(i=-60;i<=60;i+=30){var P1=[];for(j=-180;j<=180;j+=4)P1.push([i,j]);line(P1)}for(j=-180;j<180;j+=30){var P2=[];for(i=-90;i<=90;i+=4)P2.push([i,j]);line(P2)}
+  g.strokeStyle='#d9cfb9';g.lineWidth=0.9;LAND.forEach(function(r){var x=0,y=0,p=[];for(var q=0;q<r.length;q+=2){x+=r[q];y+=r[q+1];p.push([y/10,x/10])}line(p)});
+  function px(a){return [cx-R*1.02+a[0]/(n-1)*D,cy-R*1.02+a[1]/(n-1)*D]}
+  (B?[.2,.4,.6,.8]:[.02,.98]).forEach(function(L,li){g.strokeStyle=B?'rgba(238,200,120,.8)':(li?'#dba93a':'#9db4c0');g.lineWidth=B?1:1.6;var best=null;g.beginPath();iso(F.f,n,n,L,function(a,b){a=px(a);b=px(b);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);var d=Math.abs(a[0]-cx-R*0.12)+(a[1]>cy?0:4)+Math.abs(Math.hypot(a[0]-cx,a[1]-cy)-R*0.55)*0.2;if(!best||d<best.d)best={d:d,p:a}});g.stroke();g.setLineDash([]);
+    if(B&&best){g.font='400 12px '+MONO;g.textAlign='center';g.textBaseline='middle';var tx=Math.round(L*100)+'%';g.fillStyle='rgba(27,39,56,.85)';g.fillRect(best.p[0]-15,best.p[1]-8,30,16);g.fillStyle='#eec878';g.fillText(tx,best.p[0],best.p[1]+0.5)}});
+  if(F.line.length){g.strokeStyle='#1b2738';g.lineWidth=5;line(F.line);g.strokeStyle='#eba36f';g.lineWidth=2.4;line(F.line)}
+  g.restore();g.strokeStyle='#d9cfb9';g.lineWidth=1.2;g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();
+  g.fillStyle='#b9602f';g.strokeStyle=IVORY;g.lineWidth=1.5;g.beginPath();g.arc(cx,cy,5,0,7);g.fill();g.stroke();
+}
+$('eclBody').addEventListener('input',function(ev){if(ev.target.id!=='eScrub')return;var e=findEcl(EC.view);if(!e)return;var s=eSpan(e);FIG.t=s[0]+(s[1]-s[0])*(+ev.target.value/1000);drawEFig(e)});
+
+/* ---------- navigazione ---------- */
+document.querySelector('.tabs').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;var t=b.getAttribute('data-tab'),same=tab()===t;setTab(t);if(same&&t==='ecl'&&EC.view!=='list'){EC.view='list';renderEclSheet();$('eclSheet').scrollTop=0}});
+$('toMap').addEventListener('click',function(){setTab('map')});
+$('prevRun').addEventListener('click',function(){setDoy(S.doy-1,true)});
+$('nextRun').addEventListener('click',function(){setDoy(S.doy+1,true)});
+$('dateRun').addEventListener('click',function(){setTab('sole');$('pgSole').scrollTo({top:$('calSec').offsetTop-10,behavior:calm?'auto':'smooth'})});
+bindBand($('sect'));
+if(window.ResizeObserver)new ResizeObserver(dockSize).observe($('dock'));
 
 /* ---------- avvio ---------- */
 S.min=nowMin(setToday());day=computeDay();updateDay();drawBand();update();
 try{if(!T)throw new Error('three');G=init3d()}catch(err){G=null;$('nogl').hidden=false}
 update();
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){drawBand();if(W)applyMode()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){redraw();if(W)applyMode()});
 loop();
 (function(){
   var c=fromHash(),saved=null;
@@ -2212,7 +2844,7 @@ loop();
   else if(saved&&isFinite(saved.lat)&&isFinite(saved.lon))loadPlace(saved.lat,saved.lon,saved.name);
   else loadPlace(S.lat,S.lon,S.name);
 })();
-window.AppSole={ecl:EC,goEclipse:goEclipse,openEcl:openEcl,icsFor:icsFor,gcalUrl:gcalUrl,altAz:altAz,regionDem:regionDem,startSearch:startSearch,state:S,world:function(){return W},day:function(){return day},lit:pointLit,shadedLocal:shadedLocal,setPoint:setPoint,setMin:setMin,setDoy:setDoy};
+window.AppSole={setTab:setTab,setFull:setFull,setMode:setMode,skyline:skyline,yearData:yearData,wx:function(){return WX},lit288:function(){return ptLit},heat:function(){return heatData},night:nightInfo,ecl:EC,goEclipse:goEclipse,openEcl:openEcl,icsFor:icsFor,gcalUrl:gcalUrl,altAz:altAz,regionDem:regionDem,startSearch:startSearch,state:S,world:function(){return W},day:function(){return day},lit:pointLit,shadedLocal:shadedLocal,setPoint:setPoint,setMin:setMin,setDoy:setDoy};
 })();
 </script>
 </body>

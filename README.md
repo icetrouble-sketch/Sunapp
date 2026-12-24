@@ -4,6 +4,8 @@ Dove sarà il sole a una certa ora e in un certo giorno dell'anno: ombre di pala
 
 Eclissi di Sole e di Luna visibili dal luogo scelto nei prossimi 10 anni: orari, mappa di visibilità su palazzi e rilievi, ricerca dei punti con l'orizzonte libero o sul mare nei dintorni, promemoria per il calendario.
 
+Quattro tavole: Sole (volta del cielo con rilievi e palazzi, orari, anno della luce), Mappa (ombre, ultimo sole, eclissi), Atmosfera (sezione del cielo e condizioni per la fotografia), Eclissi.
+
 L'app è un solo file, `index.html`, e gira interamente nel browser.
 
 ## Dati usati
@@ -12,3 +14,4 @@ L'app è un solo file, `index.html`, e gira interamente nel browser.
 - Rilievi: Terrain Tiles (Mapzen su AWS); in Europa dati Copernicus EU-DEM
 - Meteo e ricerca dei luoghi: Open-Meteo.com (CC BY 4.0); nomi dei luoghi da GeoNames
 - Eclissi: [Astronomy Engine](https://github.com/cosinekitty/astronomy) di Don Cross, licenza MIT, incluso nel file
+- Coste del globo: Natural Earth, pubblico dominio
