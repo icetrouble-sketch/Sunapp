@@ -6,6 +6,8 @@ Eclissi di Sole e di Luna visibili dal luogo scelto nei prossimi 10 anni: orari,
 
 Quattro tavole: Sole (volta del cielo con rilievi e palazzi, orari, anno della luce), Mappa (ombre, ultimo sole, eclissi), Atmosfera (sezione del cielo e condizioni per la fotografia), Eclissi.
 
+All'apertura l'app chiede la posizione precisa del telefono e parte da lì. Con la bussola il cielo e la mappa si orientano nella direzione in cui è puntato il telefono; la declinazione magnetica è corretta con il World Magnetic Model 2025. Posizione e direzione restano sul telefono, tranne le coordinate necessarie a chiedere mappa e meteo della zona. I link `#luogo=lat,lon` aprono un punto preciso.
+
 L'app è un solo file, `index.html`, e gira interamente nel browser.
 
 ## Dati usati
@@ -15,3 +17,4 @@ L'app è un solo file, `index.html`, e gira interamente nel browser.
 - Meteo e ricerca dei luoghi: Open-Meteo.com (CC BY 4.0); nomi dei luoghi da GeoNames
 - Eclissi: [Astronomy Engine](https://github.com/cosinekitty/astronomy) di Don Cross, licenza MIT, incluso nel file
 - Coste del globo: Natural Earth, pubblico dominio
+- Correzione della bussola: World Magnetic Model 2025, NOAA/NCEI e BGS

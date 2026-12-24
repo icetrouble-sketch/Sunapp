@@ -53,6 +53,13 @@ a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
 .rundate .d{padding:0 2px;font:400 14px/1.2 var(--mono);min-width:5.2em;text-align:center}
 
 .netbar{flex:none;display:flex;align-items:center;gap:14px;padding:9px var(--m);background:var(--gold);background:#f0d9b8;color:#3a2c22;border-bottom:1px solid #3a2c22;font-size:13.5px;line-height:1.4;position:relative;z-index:6}.netbar span{flex:1}.netbar .mini{border-color:#3a2c22;flex:none}
+.ask{background:#dbe2dc}.ask .x{margin:0 -12px 0 -8px;flex:none}.ask .pri{flex:none}
+.plate .cmp{position:absolute;right:-6px;top:-4px;width:48px;height:48px;border:0;background:none;padding:9px;border-radius:50%;z-index:1;color:var(--ink)}
+.plate .cmp[aria-pressed=true]{background:#2f6486;color:#f8f3e8}
+.cmptxt{margin:10px 0 0;font-size:15px;line-height:1.45;text-align:center;min-height:2.9em}
+.cmptxt b{font:500 19px/1.3 var(--serif);display:block}
+.sundial #cmpBtn2{position:static;pointer-events:auto;margin-top:6px;min-height:44px;width:100%;padding:4px;font-size:13px;font-weight:500}
+.sundial #cmpBtn2[aria-pressed=true]{background:#2f6486;color:#f8f3e8}
 /* ---------- impianto ---------- */
 .main{flex:1 1 0;min-height:0;position:relative}
 .page{position:absolute;inset:0;z-index:4;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:18px var(--m) 40px;visibility:hidden;opacity:0;transition:opacity .22s ease,visibility 0s .22s}
@@ -340,6 +347,7 @@ body.full #ptDay,body.full #recenter{display:none}
     <button type="button" class="st" id="nextRun" aria-label="Giorno successivo">›</button>
   </div>
 </header>
+<div class="netbar ask" id="askBar" role="status" hidden><span id="askTxt"></span><button type="button" class="pri" id="askGo"></button><button type="button" class="x" id="askNo" aria-label="Chiudi">×</button></div>
 <div class="netbar" id="netBar" role="alert" hidden><span id="netTxt"></span><button type="button" class="mini" id="netGo">Riprova</button></div>
 
 <div class="main">
@@ -361,12 +369,14 @@ body.full #ptDay,body.full #recenter{display:none}
     <svg viewBox="-52 -52 104 104" aria-hidden="true">
       <circle r="38" fill="#f8f3e8" stroke="#3a2c22"/>
       <g id="sdRose"><circle r="33" fill="none" stroke="#cdbfa4"/><path d="M0-33 4-6 0 0-4-6z" fill="#3a2c22"/><path d="M0 33 4 6 0 0-4 6zM33 0 6 4 0 0 6-4zM-33 0-6 4 0 0-6-4z" fill="none" stroke="#a79678" stroke-width=".8"/>
+        <g id="sdMe" style="display:none"><path d="M0 0-13-31A34 34 0 0 1 13-31z" fill="#2f6486" opacity=".45"/></g>
         <g id="sdShade"><path d="M0 0 0-32" stroke="#66748a" stroke-width="5"/></g>
         <g id="sdSun"><path d="M0-40V-7M-7-40V-14M7-40V-14" stroke="#b9602f" stroke-width="1.3"/><path d="M0-3-3.5-10h7z" fill="#b9602f"/><circle cy="-44" r="7" fill="#dba93a" stroke="#3a2c22"/></g>
         <g id="sdN"><circle cy="-38" r="7" fill="#f8f3e8" stroke="#3a2c22" stroke-width=".8"/><text id="sdNt" y="-34" text-anchor="middle" font-size="11" font-family="Ibarra Real Nova,Georgia,serif" font-weight="600" fill="#3a2c22">N</text></g>
       </g>
     </svg>
     <p id="sdTxt"></p>
+    <button type="button" class="slip" id="cmpBtn2" aria-pressed="false" hidden>Bussola</button>
   </div>
   <div class="slip legend" id="legend" hidden>
     <b id="lgA"></b><i></i><b id="lgB"></b>
@@ -400,7 +410,8 @@ body.full #ptDay,body.full #recenter{display:none}
       <span id="sunread">&nbsp;</span>
     </div>
   </div>
-  <div class="plate"><canvas class="dome" id="dome" role="img" aria-label="Volta del cielo con il percorso del sole, i rilievi e i palazzi attorno al punto scelto"></canvas></div>
+  <div class="plate"><button type="button" class="cmp" id="cmpBtn" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500" fill="none" stroke="currentColor" stroke-width="1.300"/><path d="M15.800 8.200 13.300 13.300 8.200 15.800 10.700 10.700z" fill="#b9602f"/></svg></button><canvas class="dome" id="dome" role="img" aria-label="Volta del cielo con il percorso del sole, i rilievi e i palazzi attorno al punto scelto"></canvas></div>
+  <p class="cmptxt" id="cmpTxt" hidden></p>
   <div class="trio" id="trio"></div>
   <p class="cap"><b>Fig. 1.</b> La volta del cielo vista dal punto scelto: il bordo è l’orizzonte, il centro è lo zenit. In verde i rilievi, tratteggiati i palazzi: quando il sole ci passa dietro, il punto è in ombra. Trascina il sole per cambiare ora.</p>
 
@@ -497,15 +508,17 @@ body.full #ptDay,body.full #recenter{display:none}
   <label class="def" id="defRow" hidden><span>Altezza stimata dei palazzi senza dato <output id="defOut" for="defH">12 m</output></span><input type="range" id="defH" min="4" max="40" step="1" value="12"></label>
   <div class="warnbox" id="warnBox" hidden><p id="warn"></p></div>
   <button type="button" class="mini" id="retry" style="margin-top:12px">Ricarica i dati della zona</button>
-  <p class="note credits">Mappa e palazzi © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), tramite <a href="https://openfreemap.org/">OpenFreeMap</a> e <a href="https://openmaptiles.org/">© OpenMapTiles</a>, oppure Overpass API. Rilievi: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>, Mapzen su AWS; Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers. <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), usato anche per la ricerca dei luoghi; nomi dei luoghi da GeoNames. Eclissi calcolate con <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a> di Don Cross (licenza MIT). Coste del globo: Natural Earth, pubblico dominio. La luce in lux è una stima.</p>
+  <p class="note credits">Mappa e palazzi © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), tramite <a href="https://openfreemap.org/">OpenFreeMap</a> e <a href="https://openmaptiles.org/">© OpenMapTiles</a>, oppure Overpass API. Rilievi: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>, Mapzen su AWS; Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers. <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), usato anche per la ricerca dei luoghi; nomi dei luoghi da GeoNames. Eclissi calcolate con <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a> di Don Cross (licenza MIT). Coste del globo: Natural Earth, pubblico dominio. Correzione della bussola: World Magnetic Model 2025 di NOAA e BGS. La luce in lux è una stima.</p>
 </form>
 
 <div class="slip loader" id="loader" role="status">
   <strong id="ldTitle">Carico la zona…</strong>
   <ul>
+    <li id="ldPosRow" hidden>Posizione <b id="ldPos">…</b></li>
     <li>Rilievi <b id="ldDem">…</b></li>
     <li>Meteo <b id="ldWx">…</b></li>
   </ul>
+  <button type="button" class="mini" id="ldPick" style="margin-top:8px" hidden>Scegli un altro luogo</button>
 </div>
 </div>
 
@@ -1399,7 +1412,7 @@ function buildScene(){
   var cy=groundH(0,0);
   if(g.ctl){g.camera.position.y+=cy-g.ctl.target.y;g.ctl.target.set(0,cy,0)}
   g.cy=cy;
-  buildBuildingMesh();updateEclArc();
+  buildBuildingMesh();updateEclArc();placeMe();aim();
 }
 function buildBuildingMesh(){
   var g=G;if(!g)return;
@@ -1529,7 +1542,7 @@ function loop(){
   requestAnimationFrame(loop);
   if(!G)return;
   if(G.ctl)G.ctl.update();
-  if(dirty&&mapShown()){dirty=false;fitShadow();sundial();G.renderer.render(G.scene,G.camera)}
+  if(dirty&&mapShown()){dirty=false;fitShadow();sundial();meScale();G.renderer.render(G.scene,G.camera)}
 }
 
 /* ---------- Ultimo sole ---------- */
@@ -1679,7 +1692,7 @@ function update(){
       'Eclissi in corso · '+nm+(ee.body==='sun'?' alto ':' alta ')+num(pe.alt,1)+'° '+dir16(pe.az)+(S.pt&&W?(pointLit(pe.alt,pe.az)?' · visibile dal punto scelto':' · coperta dal punto scelto'):'')}
   if(a>0)$('sunread').textContent+='\nombra di 1 m: '+(a<1?'oltre 50':num(1/Math.tan(a*RAD),2))+' m';
   $('ptNowS').textContent=$('ptNow').textContent;$('ptDayS').textContent=$('ptDay').textContent;$('ptDotS').className=$('ptDot').className;
-  drawDome();if(tab()==='sole')drawYear();drawAir();
+  drawDome();cmpText();if(tab()==='sole')drawYear();drawAir();
   update3d(a,az,c,frac);rays(a,az);
 }
 var dateFmt=new Intl.DateTimeFormat('it-IT',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -1751,8 +1764,9 @@ var loadTok=0;
 function mark(id,ok){var e=$(id);e.textContent=ok?'fatto':'non disponibile';e.className=ok?'ok':'ko'}
 function cellId(x,z){return (((z+HALF)/CELL)|0)*N+(((x+HALF)/CELL)|0)}
 function autoPoint(){
-  var px=0,pz=0,r,k;
-  search:for(r=0;r<90;r+=4)for(k=0;k<8;k++){var x=Math.cos(k*0.785)*r,z=Math.sin(k*0.785)*r;if(W.bid[cellId(x,z)]<0){px=x;pz=z;break search}}
+  var o=S.gps&&LOC.lat!=null?ll2xz(LOC.lat,LOC.lon):[0,0];if(Math.abs(o[0])>HALF-95||Math.abs(o[1])>HALF-95)o=[0,0];
+  var px=o[0],pz=o[1],r,k;
+  search:for(r=0;r<90;r+=4)for(k=0;k<8;k++){var x=o[0]+Math.cos(k*0.785)*r,z=o[1]+Math.sin(k*0.785)*r;if(W.bid[cellId(x,z)]<0){px=x;pz=z;break search}}
   return {x:px,y:groundH(px,pz)+0.5,z:pz,bid:-1,n:null};
 }
 function snapPoint(p){
@@ -1772,14 +1786,16 @@ function osmChip(state){
 function osmFailed(){W.osmPending=false;W.osmOk=false;osmChip('fail');updateInfo()}
 /* nessun servizio raggiungibile: di solito il file è aperto in un'anteprima che blocca la rete */
 function offline(){return !!(W&&!W.near&&!WX&&!W.osmOk&&!W.osmPending)}
-window.addEventListener('online',function(){if(W&&!W.osmOk&&!W.osmPending){if(W.near)retryOSM();else loadPlace(S.lat,S.lon,S.name)}});
-function loadPlace(lat,lon,name,force){
+window.addEventListener('online',function(){if(W&&!W.osmOk&&!W.osmPending){if(W.near)retryOSM();else loadPlace(S.lat,S.lon,S.name,false,S.gps)}});
+function loadPlace(lat,lon,name,force,gps){
+  S.gps=!!gps;if(!gps&&!LOC.keep){LOC.pend=false;LOC.boot=false;clearTimeout(LOC.t1);clearTimeout(LOC.t2)}
+  $('ldPick').hidden=true;$('ldPosRow').hidden=!gps;
   var tok=++loadTok;heatTok++;
   if(S.ecl&&!EC.want)EC.want=S.ecl.id;S.ecl=null;EC.heat=null;EC.heatKey='';updateEclArc();
   S.lat=lat;S.lon=lon;S.name=name||coordName(lat,lon);S.pt=null;S.ptAuto=true;S.defUser=null;
-  $('placeName').textContent=S.name;$('placeCoord').textContent=S.name===coordName(lat,lon)?'punto scelto a mano':coordName(lat,lon).replace(' · ','  ');$('sheet').hidden=true;
+  $('placeName').textContent=S.name;$('placeCoord').textContent=S.name===coordName(lat,lon)?'punto scelto a mano':coordName(lat,lon).replace(' · ','  ');if(gps)locLabel();CMP.dec=declination(lat,lon,Date.now());$('sheet').hidden=true;
   try{localStorage.setItem('appsole.place',JSON.stringify({lat:lat,lon:lon,name:S.name}))}catch(e){}
-  try{history.replaceState(null,'','#'+lat.toFixed(5)+','+lon.toFixed(5))}catch(e){}
+  try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   ['ldDem','ldWx'].forEach(function(i){$(i).textContent='…';$(i).className=''});
   $('ldTitle').textContent='Carico la zona…';$('loader').hidden=false;document.body.classList.add('busy');osmChip('');
   var osm=loadOSM(force).then(function(o){return {ok:true,v:o}},function(){return {ok:false}});
@@ -1879,11 +1895,11 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.bo
 $('prev2').addEventListener('click',function(){setDoy(S.doy-1,true)});
 $('next2').addEventListener('click',function(){setDoy(S.doy+1,true)});
 $('osmChip').addEventListener('click',retryOSM);
-$('netGo').addEventListener('click',function(){if(offline())loadPlace(S.lat,S.lon,S.name,true);else retryOSM()});
+$('netGo').addEventListener('click',function(){if(offline())loadPlace(S.lat,S.lon,S.name,true,S.gps);else retryOSM()});
 $('defH').addEventListener('input',function(){$('defOut').textContent=this.value+' m'});
 $('defH').addEventListener('change',function(){S.defUser=S.defH=+this.value;if(W)rebuildHeights()});
 $('recenter').addEventListener('click',function(){if(!S.pt)return;var ll=xz2ll(S.pt.x,S.pt.z);loadPlace(ll[0],ll[1])});
-$('retry').addEventListener('click',function(){loadPlace(S.lat,S.lon,S.name,true)});
+$('retry').addEventListener('click',function(){loadPlace(S.lat,S.lon,S.name,true,S.gps)});
 window.addEventListener('resize',function(){dockSize();redraw()});
 
 /* scelta del luogo */
@@ -1915,11 +1931,10 @@ $('sheet').addEventListener('submit',function(e){
 $('gps').addEventListener('click',function(){
   var msg=$('sheetMsg');
   if(!navigator.geolocation){msg.textContent='Questo browser non fornisce la posizione.';return}
-  msg.textContent='Chiedo la posizione al dispositivo…';
-  navigator.geolocation.getCurrentPosition(function(p){loadPlace(p.coords.latitude,p.coords.longitude,'La mia posizione')},
-    function(){msg.textContent='Posizione non disponibile: controlla il permesso del browser, oppure cerca un luogo.'},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+  locate(true);
 });
-function fromHash(){var c=parseCoords(decodeURIComponent(location.hash.slice(1)));return c}
+/* i link condivisi usano #luogo=lat,lon e aprono quel punto; altrimenti si parte dalla posizione del telefono */
+function fromHash(){try{return parseCoords(decodeURIComponent(location.hash.slice(1)).replace(/^luogo=/,''))}catch(e){return null}}
 window.addEventListener('hashchange',function(){var c=fromHash();if(c&&(Math.abs(c[0]-S.lat)>1e-5||Math.abs(c[1]-S.lon)>1e-5))loadPlace(c[0],c[1])});
 
 /* ---------- eclissi ---------- */
@@ -2385,7 +2400,7 @@ function icsDate(ms){return new Date(Math.round(ms/1000)*1000).toISOString().rep
 function icsEsc(t){return String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
 function u8(s){return window.TextEncoder?new TextEncoder().encode(s).length:unescape(encodeURIComponent(s)).length}
 function icsFold(line){var out=[],b=line;while(u8(b)>74){var k=Math.min(b.length,74);while(k>1&&u8(b.slice(0,k))>74)k--;var c=b.charCodeAt(k-1);if(c>=0xd800&&c<0xdc00)k--;out.push(b.slice(0,k));b=' '+b.slice(k)}out.push(b);return out.join('\r\n')}
-function appLink(){var u=location.href.split('#')[0];return /^https?:/.test(u)?u+'#'+S.lat.toFixed(5)+','+S.lon.toFixed(5):''}
+function appLink(){var u=location.href.split('#')[0];return /^https?:/.test(u)?u+'#luogo='+S.lat.toFixed(5)+','+S.lon.toFixed(5):''}
 function eDesc(e){
   var r=eRows(e).map(function(x){return tHM(x.t)+' '+x.l}).join('\n'),hz=eHorizonTxt(e).replace(/«Cerca» qui sotto trova i punti adatti\./,'App Sole trova i punti adatti.');
   return eSummary(e)+'.\n'+eDateTxt(e)+', orari a '+S.name+':\n'+r+(hz?'\n\n'+hz:'')+(isSun(e)?'\n\nNon guardare mai il Sole senza occhiali per eclissi certificati ISO 12312-2.':'\n\nSi guarda a occhio nudo.')+(appLink()?'\n\n'+appLink():'');
@@ -2426,6 +2441,150 @@ $('eclCards').addEventListener('click',function(ev){var b=ev.target.closest('[da
 $('eclAll').addEventListener('click',function(){openEcl(null)});
 $('eclChip').addEventListener('click',function(){openEcl(findEcl(this.getAttribute('data-eid')))});
 $('modeEcl').addEventListener('click',function(){if(S.ecl)setMode('ecl');else openEcl(null)});
+
+/* ======================================================================
+   Posizione del dispositivo e bussola
+   ====================================================================== */
+/* World Magnetic Model 2025 (NOAA/NCEI e BGS, pubblico dominio), valido 2025–2030: g, h, dg, dh per n=1..12, m=0..n */
+var WMM=[-29351.8,0,12,0,-1410.8,4545.4,9.7,-21.5,-2556.6,0,-11.6,0,2951.1,-3133.6,-5.2,-27.7,1649.3,-815.1,-8,-12.1,1361,0,-1.3,0,-2404.1,-56.6,-4.2,4,1243.8,237.5,0.4,-0.3,453.6,-549.5,-15.6,-4.1,895,0,-1.6,0,799.5,278.6,-2.4,-1.1,55.7,-133.9,-6,4.1,-281.1,212,5.6,1.6,12.1,-375.6,-7,-4.4,-233.2,0,0.6,0,368.9,45.4,1.4,-0.5,187.2,220.2,0,2.2,-138.7,-122.9,0.6,0.4,-142,43,2.2,1.7,20.9,106.1,0.9,1.9,64.4,0,-0.2,0,63.8,-18.4,-0.4,0.3,76.9,16.8,0.9,-1.6,-115.7,48.8,1.2,-0.4,-40.9,-59.8,-0.9,0.9,14.9,10.9,0.3,0.7,-60.7,72.7,0.9,0.9,79.5,0,0,0,-77,-48.9,-0.1,0.6,-8.8,-14.4,-0.1,0.5,59.3,-1,0.5,-0.8,15.8,23.4,-0.1,0,2.5,-7.4,-0.8,-1,-11.1,-25.1,-0.8,0.6,14.2,-2.3,0.8,-0.2,23.2,0,-0.1,0,10.8,7.1,0.2,-0.2,-17.5,-12.6,0,0.5,2,11.4,0.5,-0.4,-21.7,-9.7,-0.1,0.4,16.9,12.7,0.3,-0.5,15,0.7,0.2,-0.6,-16.8,-5.2,0,0.3,0.9,3.9,0.2,0.2,4.6,0,0,0,7.8,-24.8,-0.1,-0.3,3,12.2,0.1,0.3,-0.2,8.3,0.3,-0.3,-2.5,-3.3,-0.3,0.3,-13.1,-5.2,0,0.2,2.4,7.2,0.3,-0.1,8.6,-0.6,-0.1,-0.2,-8.7,0.8,0.1,0.4,-12.9,10,-0.1,0.1,-1.3,0,0.1,0,-6.4,3.3,0,0,0.2,0,0.1,0,2,2.4,0.1,-0.2,-1,5.3,0,0.1,-0.6,-9.1,-0.3,-0.1,-0.9,0.4,0,0.1,1.5,-4.2,-0.1,0,0.9,-3.8,-0.1,-0.1,-2.7,0.9,0,0.2,-3.9,-9.1,0,0,2.9,0,0,0,-1.5,0,0,0,-2.5,2.9,0,0.1,2.4,-0.6,0,0,-0.6,0.2,0,0.1,-0.1,0.5,-0.1,0,-0.6,-0.3,0,0,-0.1,-1.2,0,0.1,1.1,-1.7,-0.1,0,-1,-2.9,-0.1,0,-0.2,-1.8,-0.1,0,2.6,-2.3,-0.1,0,-2,0,0,0,-0.2,-1.3,0,0,0.3,0.7,0,0,1.2,1,0,-0.1,-1.3,-1.4,0,0.1,0.6,0,0,0,0.6,0.6,0.1,0,0.5,-0.1,0,0,-0.1,0.8,0,0,-0.4,0.1,0,0,-0.2,-1,-0.1,0,-1.3,0.1,0,0,-0.7,0.2,-0.1,-0.1];
+/* declinazione magnetica in gradi, positiva verso est: la bussola segna il nord magnetico, l'app usa quello geografico */
+function declination(lat,lon,ms){
+  var t=ms/(365.25*864e5)+1970-2025,f=lat*RAD,l=lon*RAD,a=6378.137,e2=0.00669437999014,sf=Math.sin(f),cf=Math.cos(f),Rc=a/Math.sqrt(1-e2*sf*sf),p=Rc*cf,z=Rc*(1-e2)*sf,r=Math.hypot(p,z),fs=Math.asin(z/r);
+  var ct=Math.sin(fs),st=Math.max(1e-6,Math.cos(fs)),P=[[1]],D=[[0]],X=0,Y=0,Z=0,k=0,n,m;
+  for(n=1;n<=12;n++){P[n]=[];D[n]=[];for(m=0;m<=n;m++){
+    if(m===n){var c=n===1?1:Math.sqrt((2*n-1)/(2*n));P[n][n]=c*st*P[n-1][n-1];D[n][n]=c*(st*D[n-1][n-1]+ct*P[n-1][n-1])}
+    else{var d=Math.sqrt(n*n-m*m),q=n-2>=m?Math.sqrt((n-1)*(n-1)-m*m):0,p2=q?P[n-2][m]:0,d2=q?D[n-2][m]:0;P[n][m]=((2*n-1)*ct*P[n-1][m]-q*p2)/d;D[n][m]=((2*n-1)*(ct*D[n-1][m]-st*P[n-1][m])-q*d2)/d}
+  }}
+  for(n=1;n<=12;n++){var w=Math.pow(6371.2/r,n+2);for(m=0;m<=n;m++,k+=4){var g=WMM[k]+t*WMM[k+2],h=WMM[k+1]+t*WMM[k+3],cm=Math.cos(m*l),sm=Math.sin(m*l);
+    X+=w*(g*cm+h*sm)*D[n][m];Y+=w*m*(g*sm-h*cm)*P[n][m]/st;Z-=w*(n+1)*(g*cm+h*sm)*P[n][m]}}
+  var ps=fs-f;return Math.atan2(Y,X*Math.cos(ps)-Z*Math.sin(ps))/RAD;
+}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+/* ---------- fascia per chiedere o spiegare ---------- */
+var askDo=null;
+function ask(txt,btn,fn){$('askTxt').textContent=txt;$('askGo').textContent=btn||'';$('askGo').hidden=!btn;askDo=fn||null;$('askBar').hidden=!txt}
+$('askGo').addEventListener('click',function(){var f=askDo;ask('');if(f)f()});
+$('askNo').addEventListener('click',function(){if($('askGo').textContent==='Attiva')store('appsole.bussola','0');ask('')});
+
+/* ---------- posizione ---------- */
+var LOC={lat:null,lon:null,acc:null,pend:false,watch:null,first:0,tok:0,stop:0,last:null};
+function dist(a,b,c,d){return Math.hypot((a-c)*111195,(b-d)*111195*Math.cos(a*RAD))}
+function locLabel(){if(!S.gps||LOC.lat==null)return;$('placeCoord').textContent=coordName(LOC.lat,LOC.lon).replace(' · ','  ')+' ±'+(LOC.acc>=1000?num(LOC.acc/1000,0)+' km':Math.max(1,Math.round(LOC.acc))+' m')}
+function locGo(){
+  if(!LOC.pend||LOC.lat==null)return;LOC.pend=false;clearTimeout(LOC.t1);clearTimeout(LOC.t2);
+  /* a pochi passi dall'ultima volta tengo lo stesso riquadro: i palazzi sono già in memoria */
+  var c=[LOC.lat,LOC.lon],sv=null;try{sv=JSON.parse(store('appsole.gps')||'null')}catch(e){}
+  if(sv&&isFinite(sv.lat)&&isFinite(sv.lon)&&dist(sv.lat,sv.lon,c[0],c[1])<80)c=[sv.lat,sv.lon];else store('appsole.gps',JSON.stringify({lat:c[0],lon:c[1]}));
+  mark('ldPos',true);loadPlace(c[0],c[1],'La mia posizione',false,true);
+  if(LOC.acc>500)ask('La posizione ricevuta è approssimata ('+(LOC.acc>=1000?num(LOC.acc/1000,0)+' km':Math.round(LOC.acc)+' m')+'). Per quella esatta attiva «Posizione esatta» per il browser nelle impostazioni del telefono.','Riprova',function(){locate(true)});
+  else inviteCompass();
+}
+function locFix(p){
+  var c=p.coords,now=Date.now(),a=c.accuracy||9999;
+  /* durante la ricerca tengo la lettura migliore; dopo seguo gli spostamenti */
+  if(LOC.pend&&LOC.lat!=null&&a>LOC.acc)return;
+  LOC.lat=c.latitude;LOC.lon=c.longitude;LOC.acc=a;
+  if(LOC.pend){if(!LOC.first){LOC.first=now;LOC.t1=setTimeout(locGo,5000)}if(a<=20)locGo();return}
+  locLabel();placeMe();
+  if(S.gps&&S.ptAuto&&W&&W.gnd&&a<=60&&(!LOC.last||dist(LOC.last[0],LOC.last[1],LOC.lat,LOC.lon)>Math.max(12,a*0.6))){LOC.last=[LOC.lat,LOC.lon];S.pt=autoPoint();pointHorizon();analyzePoint();drawBand();update()}
+}
+function locFail(e){
+  if(!LOC.pend){return}
+  if(e&&e.code===3&&LOC.lat!=null){locGo();return}
+  LOC.pend=false;clearTimeout(LOC.t1);clearTimeout(LOC.t2);watchOff();
+  mark('ldPos',false);if(!W||LOC.boot)fallback();else{$('loader').hidden=true;document.body.classList.remove('busy')}
+  ask(e&&e.code===1?'Posizione non autorizzata: mostro '+S.name+'. Per usarla, consenti la posizione a questo sito nelle impostazioni del browser.':'Il telefono non ha trovato la posizione: mostro '+S.name+'.','Riprova',function(){locate(true)});
+}
+function fallback(){
+  LOC.boot=false;var sv=null;try{sv=JSON.parse(store('appsole.place')||'null')}catch(e){}
+  if(sv&&isFinite(sv.lat)&&isFinite(sv.lon))loadPlace(sv.lat,sv.lon,sv.name==='La mia posizione'?'Ultima posizione':sv.name);else loadPlace(S.lat,S.lon,S.name);
+}
+function watchOff(){if(LOC.watch!=null){navigator.geolocation.clearWatch(LOC.watch);LOC.watch=null}clearTimeout(LOC.t3)}
+function watchOn(){
+  if(!navigator.geolocation)return;if(LOC.watch==null)LOC.watch=navigator.geolocation.watchPosition(locFix,locFail,{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+  /* il GPS resta acceso solo per affinare la posizione, o finché si usa la bussola */
+  clearTimeout(LOC.t3);LOC.t3=setTimeout(function(){if(!CMP.on)watchOff()},45000);
+}
+function locate(user){
+  if(!navigator.geolocation){fallback();ask('Questo browser non fornisce la posizione: scegli il luogo a mano.');return}
+  ask('');LOC.pend=true;LOC.first=0;LOC.lat=null;LOC.last=null;LOC.boot=!user;
+  $('sheet').hidden=true;$('ldTitle').textContent='Cerco la tua posizione…';$('ldPosRow').hidden=false;$('ldPos').textContent='…';$('ldPos').className='';$('ldPick').hidden=false;['ldDem','ldWx'].forEach(function(i){$(i).textContent='…';$(i).className=''});
+  $('loader').hidden=false;document.body.classList.add('busy');watchOff();watchOn();
+  /* richiesta rimasta senza risposta: mostro l'ultimo luogo; se la posizione arriva dopo, ci vado */
+  LOC.t2=setTimeout(function(){if(LOC.pend&&LOC.lat==null&&$('sheet').hidden){if(!W||LOC.boot){LOC.keep=true;fallback();LOC.keep=false;LOC.pend=true}else{$('loader').hidden=true;document.body.classList.remove('busy')}}},25000);
+}
+$('ldPick').addEventListener('click',function(){$('sheet').hidden=false});
+
+/* ---------- bussola ---------- */
+var CMP={on:false,h:0,acc:null,x:0,y:0,got:0,follow:true,drawn:null,t:0,dec:0,req:0};
+var DOE=window.DeviceOrientationEvent,CMPOK=!!DOE&&(typeof DOE.requestPermission==='function'||!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches));
+function screenAngle(){var o=screen.orientation;return o&&typeof o.angle==='number'?o.angle:(window.orientation||0)}
+function onOrient(e){
+  var m=null;
+  if(typeof e.webkitCompassHeading==='number'&&!isNaN(e.webkitCompassHeading)){if(e.webkitCompassAccuracy===-1&&!e.webkitCompassHeading)return;m=e.webkitCompassHeading;CMP.acc=e.webkitCompassAccuracy}
+  else if((e.absolute||e.type==='deviceorientationabsolute')&&e.alpha!=null){m=360-e.alpha;CMP.acc=null}
+  if(m==null)return;
+  var h=(m+screenAngle()+CMP.dec)*RAD,k=CMP.got?0.22:1;CMP.x+=(Math.sin(h)-CMP.x)*k;CMP.y+=(Math.cos(h)-CMP.y)*k;CMP.got=Date.now();
+  CMP.h=(Math.atan2(CMP.x,CMP.y)/RAD+360)%360;
+  if(!CMP.req)CMP.req=requestAnimationFrame(cmpFrame);
+}
+function turn(a,b){return ((a-b+540)%360)-180}
+function cmpFrame(){
+  CMP.req=0;if(!CMP.on)return;var n=performance.now();if(CMP.drawn!=null&&(Math.abs(turn(CMP.h,CMP.drawn))<0.4||n-CMP.t<32))return;
+  if(CMP.drawn==null)cmpUI();CMP.drawn=CMP.h;CMP.t=n;cmpText();drawDome();
+  if(mapShown()){aim();placeMe()}
+}
+function cmpText(){
+  if(!CMP.on||!day)return;var a=day.alt[S.min],d=turn(day.az[S.min],CMP.h),ad=Math.round(Math.abs(d)),bad=CMP.acc!=null&&(CMP.acc<0||CMP.acc>30);
+  $('cmpTxt').innerHTML=!CMP.got?'<b>Bussola accesa.</b> Tieni il telefono in piano…':'<b>Guardi verso '+dir16(CMP.h)+', '+(Math.round(CMP.h)%360)+'°.</b> Alle '+fmt(S.min)+' il sole è '+(a<-0.833?'sotto l’orizzonte, ':'')+(ad<4?'dritto davanti a te':ad>176?'alle tue spalle':ad+'° alla tua '+(d>0?'destra':'sinistra'))+'.'+(bad?' La bussola è poco precisa: muovi il telefono disegnando un 8, lontano da oggetti metallici.':'');
+}
+/* la mappa gira con il telefono, finché non la si ruota a mano */
+function aim(){
+  if(!G||!CMP.on||!CMP.got||!CMP.follow)return;var t=G.ctl?G.ctl.target:{x:0,y:G.cy||0,z:0},p=G.camera.position,r=Math.hypot(p.x-t.x,p.z-t.z),h=CMP.h*RAD;
+  p.x=t.x-Math.sin(h)*r;p.z=t.z+Math.cos(h)*r;G.camera.lookAt(t.x,t.y,t.z);dirty=true;
+}
+function camAz(){var t=G.ctl.target,p=G.camera.position;return Math.atan2(t.x-p.x,-(t.z-p.z))/RAD}
+function bindFollow(){if(!G||!G.ctl)return;var a0=0,was=true;G.ctl.addEventListener('start',function(){a0=camAz();was=CMP.follow;CMP.follow=false});G.ctl.addEventListener('end',function(){CMP.follow=was&&Math.abs(turn(camAz(),a0))<4;cmpUI()})}
+function placeMe(){
+  if(!G)return;
+  if(!G.me){var g=G.me=new T.Group();function mm(c,o){return new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,side:T.DoubleSide,depthTest:false,depthWrite:false})}
+    function add(geo,c,o,n){var m=new T.Mesh(geo.rotateX(-Math.PI/2),mm(c,o));m.renderOrder=n;g.add(m);return m}
+    G.meAcc=new T.Mesh(new T.CircleGeometry(1,48).rotateX(-Math.PI/2),mm(0x4f7f9c,.16));G.meAcc.renderOrder=5;G.scene.add(G.meAcc);
+    G.meCone=add(new T.CircleGeometry(62,24,65*RAD,50*RAD),0x2f6486,.42,6);add(new T.CircleGeometry(12,32),0xf8f3e8,1,7);add(new T.CircleGeometry(8.5,32),0x2f6486,1,8);G.scene.add(g)}
+  var q=LOC.lat!=null&&W?ll2xz(LOC.lat,LOC.lon):null,ok=!!q&&Math.abs(q[0])<HALF&&Math.abs(q[1])<HALF;G.me.visible=G.meAcc.visible=ok;dirty=true;if(!ok)return;
+  var y=groundH(q[0],q[1])+2;G.me.position.set(q[0],y,q[1]);G.meAcc.position.set(q[0],y-0.5,q[1]);G.meAcc.scale.setScalar(Math.max(1,Math.min(400,LOC.acc)));
+  G.meCone.visible=CMP.on&&!!CMP.got;G.me.rotation.y=-CMP.h*RAD;
+}
+function meScale(){if(!G||!G.me)return;var t=G.ctl?G.ctl.target:{x:0,y:0,z:0};G.me.scale.setScalar(Math.max(0.12,Math.min(4,G.camera.position.distanceTo(new T.Vector3(t.x,t.y,t.z))/1100)))}
+function cmpUI(){
+  ['cmpBtn','cmpBtn2'].forEach(function(i){$(i).hidden=!CMPOK;$(i).setAttribute('aria-pressed',CMP.on)});
+  $('cmpBtn').setAttribute('aria-label',CMP.on?'Spegni la bussola':'Accendi la bussola');
+  $('cmpBtn2').textContent=!CMP.on?'Bussola':CMP.follow?'Ferma bussola':'Segui bussola';$('cmpTxt').hidden=!CMP.on;
+  $('sdMe').style.display=CMP.on&&CMP.got?'':'none';
+}
+var EVS=['deviceorientation','deviceorientationabsolute'];
+function listen(on){EVS.forEach(function(n){window[on?'addEventListener':'removeEventListener'](n,onOrient)})}
+function cmpStart(){
+  CMP.on=true;CMP.got=0;CMP.x=CMP.y=0;CMP.follow=true;CMP.drawn=null;CMP.dec=declination(S.lat,S.lon,Date.now());store('appsole.bussola','1');
+  listen(false);listen(true);cmpUI();cmpText();watchOn();
+  setTimeout(function(){if(CMP.on&&!CMP.got){cmpStop();ask('Il telefono non sta inviando la direzione della bussola.','Riprova',cmpAsk)}},5000);
+}
+function cmpStop(){CMP.on=false;listen(false);cmpUI();drawDome();placeMe();cmpUI()}
+/* su iPhone il permesso va chiesto dentro il tocco: niente attese prima di questa chiamata */
+function cmpAsk(){
+  if(DOE&&typeof DOE.requestPermission==='function')DOE.requestPermission().then(function(r){if(r==='granted')cmpStart();else ask('Bussola non autorizzata. Ricarica la pagina e scegli «Consenti»; se la richiesta non ricompare, chiudi e riapri il browser.')},function(){ask('Per accendere la bussola serve un tocco.','Attiva',cmpAsk)});
+  else cmpStart();
+}
+function inviteCompass(){
+  if(!CMPOK||CMP.on||store('appsole.bussola')==='0')return;
+  function bar(){ask('Accendi la bussola: il cielo e la mappa si orientano come li vedi davanti a te.','Attiva',cmpAsk)}
+  if(typeof DOE.requestPermission!=='function'){if(store('appsole.bussola')==='1')cmpStart();else bar();return}
+  if(store('appsole.bussola')==='1')DOE.requestPermission().then(function(r){if(r==='granted')cmpStart();else bar()},bar);else bar();
+}
+$('cmpBtn').addEventListener('click',function(){if(CMP.on)cmpStop();else{ask('');cmpAsk()}});
+$('cmpBtn2').addEventListener('click',function(){if(!CMP.on){ask('');cmpAsk()}else if(!CMP.follow){CMP.follow=true;aim();cmpUI()}else cmpStop()});
+document.addEventListener('visibilitychange',function(){if(document.hidden){if(CMP.on)listen(false);if(!LOC.pend)watchOff()}else if(CMP.on){listen(true);watchOn()}});
 
 /* ======================================================================
    Tavole dell'atlante: figure e navigazione. Usano i valori già calcolati.
@@ -2481,7 +2640,8 @@ function drawDome(){
   if(!day||tab()!=='sole'||isFull())return;var c=prep('dome');if(!c)return;
   var g=c.g,w=c.w,cx=w/2,cy=w/2,R=w/2-27,a=day.alt[S.min],az=day.az[S.min],i,p,q;
   var dark=a<-2.5,L=dark?'#eee5d2':INK,Lf=dark?'rgba(238,229,210,':'rgba(58,44,34,';
-  function P(al,z){var r=al>=0?R*(90-al)/90:R*(1+Math.min(18,-al)/18*0.13);return [cx+r*Math.sin(z*RAD),cy-r*Math.cos(z*RAD)]}
+  var ro=CMP.on&&CMP.got?CMP.h:0;
+  function P(al,z){z-=ro;var r=al>=0?R*(90-al)/90:R*(1+Math.min(18,-al)/18*0.13);return [cx+r*Math.sin(z*RAD),cy-r*Math.cos(z*RAD)]}
   DOME={P:P,cx:cx,cy:cy,R:R};
   function trace(list,min){var on=false;g.beginPath();list.forEach(function(s){if(s.alt<min){on=false;return}var t=P(s.alt,s.az);if(on)g.lineTo(t[0],t[1]);else g.moveTo(t[0],t[1]);on=true})}
   var sk=skyAt(a),k=cloudAt(S.min)*0.5,gr=g.createRadialGradient(cx,cy,R*0.1,cx,cy,R);
@@ -2511,10 +2671,10 @@ function drawDome(){
     var hx=p[0]+dx/dl*17,hy=p[1]+dy/dl*17,ss=P(a,az);if(a>-1&&Math.hypot(hx-ss[0],hy-ss[1])<19)continue;g.fillText(i,hx,hy)}
   /* bordo graduato */
   g.strokeStyle=INK;g.lineWidth=1.3;g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();g.lineWidth=1;
-  for(i=0;i<360;i+=5){var l=i%90===0?0:i%30===0?9:i%10===0?6:3,sn=Math.sin(i*RAD),cs=Math.cos(i*RAD);if(!l)continue;g.beginPath();g.moveTo(cx+R*sn,cy-R*cs);g.lineTo(cx+(R+l)*sn,cy-(R+l)*cs);g.stroke()}
-  g.fillStyle=INK;g.font='600 20px '+SERIF;[['N',0],['E',90],['S',180],['O',270]].forEach(function(d){g.fillText(d[0],cx+(R+15)*Math.sin(d[1]*RAD),cy-(R+15)*Math.cos(d[1]*RAD)+1)});
+  for(i=0;i<360;i+=5){var l=i%90===0?0:i%30===0?9:i%10===0?6:3,sn=Math.sin((i-ro)*RAD),cs=Math.cos((i-ro)*RAD);if(!l)continue;g.beginPath();g.moveTo(cx+R*sn,cy-R*cs);g.lineTo(cx+(R+l)*sn,cy-(R+l)*cs);g.stroke()}
+  g.fillStyle=INK;g.font='600 20px '+SERIF;[['N',0],['E',90],['S',180],['O',270]].forEach(function(d){g.fillText(d[0],cx+(R+15)*Math.sin((d[1]-ro)*RAD),cy-(R+15)*Math.cos((d[1]-ro)*RAD)+1)});
   /* alba e tramonto sul bordo */
-  [day.rise,day.set].forEach(function(m){if(m==null)return;var z=day.az[Math.round(m)]*RAD;g.save();g.translate(cx+R*Math.sin(z),cy-R*Math.cos(z));g.rotate(z);g.fillStyle='#b9602f';g.beginPath();g.moveTo(0,1);g.lineTo(-6,-10);g.lineTo(6,-10);g.fill();g.restore()});
+  [day.rise,day.set].forEach(function(m){if(m==null)return;var z=(day.az[Math.round(m)]-ro)*RAD;g.save();g.translate(cx+R*Math.sin(z),cy-R*Math.cos(z));g.rotate(z);g.fillStyle='#b9602f';g.beginPath();g.moveTo(0,1);g.lineTo(-6,-10);g.lineTo(6,-10);g.fill();g.restore()});
   /* asta al centro: raggio in arrivo e ombra che ne risulta (1 m di asta = un decimo del raggio) */
   p=P(a,az);
   if(a>0){var ux=(p[0]-cx),uy=(p[1]-cy),ul=Math.hypot(ux,uy)||1,sh=Math.min(R*0.86,R*0.1/Math.tan(a*RAD));ux/=ul;uy/=ul;
@@ -2523,6 +2683,8 @@ function drawDome(){
       g.strokeStyle='#4d5a70';g.lineWidth=5;g.lineCap='butt';g.beginPath();g.moveTo(cx,cy);g.lineTo(cx-ux*sh,cy-uy*sh);g.stroke()}
   }
   g.fillStyle=dark?'#1b2738':'#f8f3e8';g.strokeStyle=L;g.lineWidth=1.3;g.beginPath();g.arc(cx,cy,4.5,0,7);g.fill();g.stroke();
+  /* direzione in cui punta il telefono: sempre verso l'alto */
+  if(CMP.on&&CMP.got){g.fillStyle='#2f6486';g.strokeStyle='#f8f3e8';g.lineWidth=1.5;g.beginPath();g.moveTo(cx,cy-R+3);g.lineTo(cx-8,cy-R+21);g.lineTo(cx,cy-R+16);g.lineTo(cx+8,cy-R+21);g.closePath();g.fill();g.stroke()}
   /* il sole */
   if(a>-0.833){g.strokeStyle='#8a5a10';g.lineWidth=1;for(i=0;i<24;i++){var r1=13,r2=i%2?16:19,t2=i*15*RAD;g.beginPath();g.moveTo(p[0]+r1*Math.cos(t2),p[1]+r1*Math.sin(t2));g.lineTo(p[0]+r2*Math.cos(t2),p[1]+r2*Math.sin(t2));g.stroke()}
     g.fillStyle=a<6?'#d9803f':'#dba93a';g.strokeStyle=INK;g.lineWidth=1.2;g.beginPath();g.arc(p[0],p[1],10,0,7);g.fill();g.stroke()}
@@ -2684,6 +2846,7 @@ function sundial(){
   if(!G||!day)return;var a=day.alt[S.min],z=day.az[S.min],tg=G.ctl?G.ctl.target:{x:0,z:0},hd=Math.atan2(tg.x-G.camera.position.x,-(tg.z-G.camera.position.z))/RAD;
   $('sdRose').setAttribute('transform','rotate('+(-hd).toFixed(1)+')');$('sdNt').setAttribute('transform','rotate('+hd.toFixed(1)+' 0 -38)');
   $('sdSun').setAttribute('transform','rotate('+z.toFixed(1)+')');$('sdShade').setAttribute('transform','rotate('+(z+180).toFixed(1)+')');
+  $('sdMe').setAttribute('transform','rotate('+CMP.h.toFixed(1)+')');
   var up=a>0;$('sdSun').style.display=$('sdShade').style.display=up?'':'none';
   $('sdTxt').innerHTML=up?'luce da '+compass(z)+'<br>ombra di 1 m:<br>'+(a<1?'oltre 50':num(1/Math.tan(a*RAD),1))+' m':'sole sotto<br>l’orizzonte';
 }
@@ -2837,14 +3000,9 @@ try{if(!T)throw new Error('three');G=init3d()}catch(err){G=null;$('nogl').hidden
 update();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){redraw();if(W)applyMode()});
 loop();
-(function(){
-  var c=fromHash(),saved=null;
-  try{saved=JSON.parse(localStorage.getItem('appsole.place')||'null')}catch(e){}
-  if(c)loadPlace(c[0],c[1],saved&&Math.abs(saved.lat-c[0])<1e-4&&Math.abs(saved.lon-c[1])<1e-4?saved.name:null);
-  else if(saved&&isFinite(saved.lat)&&isFinite(saved.lon))loadPlace(saved.lat,saved.lon,saved.name);
-  else loadPlace(S.lat,S.lon,S.name);
-})();
-window.AppSole={setTab:setTab,setFull:setFull,setMode:setMode,skyline:skyline,yearData:yearData,wx:function(){return WX},lit288:function(){return ptLit},heat:function(){return heatData},night:nightInfo,ecl:EC,goEclipse:goEclipse,openEcl:openEcl,icsFor:icsFor,gcalUrl:gcalUrl,altAz:altAz,regionDem:regionDem,startSearch:startSearch,state:S,world:function(){return W},day:function(){return day},lit:pointLit,shadedLocal:shadedLocal,setPoint:setPoint,setMin:setMin,setDoy:setDoy};
+bindFollow();cmpUI();
+if(/^#luogo=/.test(location.hash)&&fromHash())loadPlace(fromHash()[0],fromHash()[1]);else locate(false);
+window.AppSole={setTab:setTab,setFull:setFull,setMode:setMode,skyline:skyline,yearData:yearData,wx:function(){return WX},lit288:function(){return ptLit},heat:function(){return heatData},night:nightInfo,loc:LOC,cmp:CMP,declination:declination,camAz:camAz,ecl:EC,goEclipse:goEclipse,openEcl:openEcl,icsFor:icsFor,gcalUrl:gcalUrl,altAz:altAz,regionDem:regionDem,startSearch:startSearch,state:S,world:function(){return W},day:function(){return day},lit:pointLit,shadedLocal:shadedLocal,setPoint:setPoint,setMin:setMin,setDoy:setDoy};
 })();
 </script>
 </body>
