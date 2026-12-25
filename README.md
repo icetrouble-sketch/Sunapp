@@ -8,6 +8,8 @@ Quattro tavole: Sole (volta del cielo con rilievi e palazzi, orari, anno della l
 
 All'apertura l'app chiede la posizione precisa del telefono e parte da lì. Con la bussola il cielo e la mappa si orientano nella direzione in cui è puntato il telefono; la declinazione magnetica è corretta con il World Magnetic Model 2025. Posizione e direzione restano sul telefono, tranne le coordinate necessarie a chiedere mappa e meteo della zona. I link `#luogo=lat,lon` aprono un punto preciso.
 
+Se l'app è già stata usata, si apre subito sulla zona dell'ultima posizione e si corregge quando arriva il GPS. La mappa 3D viene preparata solo quando la si apre; le tessere dei rilievi restano nella memoria del browser.
+
 L'app è un solo file, `index.html`, e gira interamente nel browser.
 
 ## Dati usati
