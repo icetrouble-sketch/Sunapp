@@ -4,7 +4,9 @@ Dove sarà il sole a una certa ora e in un certo giorno dell'anno: ombre di pala
 
 Eclissi di Sole e di Luna visibili dal luogo scelto nei prossimi 10 anni: orari, mappa di visibilità su palazzi e rilievi, ricerca dei punti con l'orizzonte libero o sul mare nei dintorni, promemoria per il calendario.
 
-Quattro tavole: Sole (volta del cielo con rilievi e palazzi, orari, anno della luce), Mappa (ombre, ultimo sole, eclissi), Atmosfera (sezione del cielo e condizioni per la fotografia), Eclissi.
+All'apertura: fino a che ora il punto resta al sole o in ombra, il panorama dei palazzi e dei rilievi attorno con il percorso del sole (gira con la bussola) e la prossima luce buona per fotografare.
+
+Quattro tavole: Sole (apertura, orari, anno della luce, volta del cielo), Mappa (ombre, ultimo sole, eclissi), Atmosfera (sezione del cielo e condizioni per la fotografia), Eclissi.
 
 All'apertura l'app chiede la posizione precisa del telefono e parte da lì. Con la bussola il cielo e la mappa si orientano nella direzione in cui è puntato il telefono; la declinazione magnetica è corretta con il World Magnetic Model 2025. Posizione e direzione restano sul telefono, tranne le coordinate necessarie a chiedere mappa e meteo della zona. I link `#luogo=lat,lon` aprono un punto preciso.
 
